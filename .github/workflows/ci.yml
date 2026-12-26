@@ -22,7 +22,7 @@ jobs:
     uses: ./.github/workflows/django-ci.yml
     with:
       project-name: django-pro-template-ci
-      sprint-id: "2"
+      sprint-id: "3"
 
   integration:
     name: Django-Users-App installs into this template
