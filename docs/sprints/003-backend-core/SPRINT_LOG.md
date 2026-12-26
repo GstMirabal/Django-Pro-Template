@@ -58,6 +58,6 @@ Both exits of `1` are the expected result: the guard fires. For Q2, `/admin/logi
 
 | Item | Detail |
 | :--- | :--- |
-| U6, `sprint-id` in `ci.yml` | Not committed. The pre-commit secret scan rejects the file because of the literal `DJANGO_SECRET_KEY` on lines 133 and 147, present since `f57ddeb` and used only by the integration job. The options are a waiver comment or a key generated at run time; the human decides. `docs_freshness_check.py . 2` also exits 0, so CI does not depend on U6. |
+| U6, `sprint-id` in `ci.yml` | Resolved in `be634b0` and `8b89f8d`. The secret scan had rejected the file because of a literal test key; the integration job now generates the key at run time, as the human decided. Committed after the QA and Tester rounds. The job's own `run` steps, executed locally against `Django-Users-App` `a37cd5d` with the new pins, exit 0 with 80 passed. GitHub has not run them. |
 | `name` in `config.toml.example`, line 13 | It reads `"{$PROJECT_NAME}"`, so it loads with literal braces when the variable is set and as an empty table when it is not. It predates this sprint and the Tester found no reader in `backend/`. |
 | Subagents dispatched | 3: QA twice and Tester once. The plan estimated 2. |
