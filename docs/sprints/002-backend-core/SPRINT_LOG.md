@@ -35,7 +35,8 @@ Commits tagged `#002` reached `main` on 2026-08-01 and 2026-08-02 without a spri
 | V5 `makemigrations --check` | exit 0; does not cover `apps.core` (`R-005`) |
 | V6 `docs_freshness_check.py . 2` | exit 0 |
 | C2, OSV query | no advisories on the three new versions |
-| V7, V8 | pending: they need the pull request and the merge |
+| V7, pull request 30 CI | every job `success`; `Lint and tests (app)` skipped as expected |
+| V8 | not measured: it needs the merge into `main` |
 
 ## Gate findings
 
@@ -47,11 +48,49 @@ Commits tagged `#002` reached `main` on 2026-08-01 and 2026-08-02 without a spri
 
 **F1, resolved**: `graph_battery.py` validates the graph of the framework's own code, `.agents/graphify-out/graph.json`, which did not exist. The sandbox denies the agent writes under `.agents`, so the human ran `graph_update.py --force` there on 2026-12-26. The battery then exited 0: 14 cases, 0 inverted edges. `requirements.txt` has no node in the graph; `git grep` lists its consumers.
 
+## Abort criteria
+
+| Criterion | Command | Exit | Observation |
+| :--- | :--- | :--- | :--- |
+| 1 | `python -m pytest -q` | 0 | Not triggered: V1 to V6 gave the expected results with no change in `backend/` |
+| 2 | `curl -fsS https://api.github.com/repos/GstMirabal/Django-Pro-Template/commits/93cd006/check-runs` | 0 | Not triggered: the `Django-Users-App` integration job is `success` |
+| 3 | `curl -fsS https://api.osv.dev/v1/query` | 0 | Not triggered: no advisory on the three versions, repeated at close |
+
+## Plan results
+
+| Section | Row | Check | Result |
+| :--- | :--- | :--- | :--- |
+| Tests | 1 | Advisories on the three pins | Fixed: 0 advisories with C2 |
+| Tests | 2 | `pytest -q` | exit 0, 20 passed |
+| Tests | 3 | `manage.py check --deploy` | exit 0 |
+| Verification | 1 | V1 `ruff check .` | exit 0 |
+| Verification | 2 | V2 `pytest -q` | exit 0, 20 passed |
+| Verification | 3 | V3 `manage.py check` | exit 0 |
+| Verification | 4 | V4 `manage.py check --deploy` | exit 0 |
+| Verification | 5 | V5 `makemigrations --check` | exit 0; does not cover `apps.core` (`R-005`) |
+| Verification | 6 | V6 `docs_freshness_check.py . 2` | exit 0 |
+| Verification | 7 | C1 | Replaced by C2: 0 advisories on the three versions |
+| Verification | 8 | V7 pull request CI | `success` at `93cd006` |
+| Verification | 9 | V8 Dependabot alerts | Not measured at close: it needs the merge |
+
+## 🏁 Sprint Progression
+
+- [x] **Phases 1 to 7**: see `PHASE_REGISTER.md`.
+- [ ] **Phase 8 (Sprint Closeout)**
+    - `[x]` `host_term_scan`: exit 0, `ok`.
+    - `[x]` `check_task_scope.py`, `check_gate_log.py`, `check_readme_counts.py`, `check_graph_usage.py`, `submodule_purity.py` and `branch_sovereignty.py audit`: exit 0.
+    - `[x]` `unit_cost.py`: exit 0; U1 used 5521 fresh tokens, U2 to U4 were not attributed.
+    - `[x]` `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md` exist and stay valid. `NOTICE.md`: not applicable, no vendored third-party content.
+    - `[x]` `model_ledger_regen`: not run; its target writes inside the submodule.
+    - `[x]` `rules_optimization`: not run; no governance rule changed.
+    - `[x]` `noise_purge`: `backend/templates/` and `backend/mediafiles/` are empty, untracked and named by the settings; kept.
+    - `[ ]` Knowledge routing, memory purge and seal.
+
 ## Open items
 
 | Item | Detail |
 | :--- | :--- |
-| Dependency advisories | Fixed on this branch in `ef122bc`. The repository alerts close only after the merge into `main`; the pull request CI has not run. |
+| Dependency advisories | Fixed on this branch in `ef122bc`. The repository alerts close only after the merge into `main`. |
 | Framework graph after a pin change | QA needs `.agents/graphify-out/graph.json`, and session start reported the graph as current while that file was missing. Drafted as `H-GRAPH-1` and `H-GRAPH-2` in `docs/audits/UPSTREAM_OUTBOX.json`; the human signed both as genericized on 2026-12-26. |
 | `graphify` MCP server | It does not start: the `mcp` package is absent from `requirements-core.txt`. |
 | `current_sprint.slug` in the anchor | It still names Sprint 001. `session_state.py open-sprint` does not write that key. |

@@ -91,6 +91,8 @@ Dependabot suele cerrar solo los PR superados cuando `main` ya contiene la versi
 
 **Orden**: asignaciones y `task_scope.md` (fases 4.1 a 4.3) → U1 → V1 a V6 → U2 → U3 → U4 → QA y Tester → push y PR → V7 → OK humano → merge → V8.
 
+**Corrección (2026-12-26)**: el protocolo de despliegue exige cerrar y sellar el sprint antes del merge. El orden final es V7 → cierre → sello → push → merge → V8.
+
 Las fases 4.1 a 4.3 no se han ejecutado: `agent_assignment.md` y `skill_assignment.md` no existen, y `task_scope.md` no incluye estas unidades. Se escriben tras la aprobación y antes de U1. La norma las sitúa antes de la fase 5; aprobar este plan acepta ese cambio de orden.
 
 **Impacto en el grafo**: `graph_query.py impact requirements.txt` y `dependents requirements.txt` devuelven exit `2` (no hay grafo construido). Los consumidores se localizaron con `git grep`: `Dockerfile`, `ci.yml` y `django-ci.yml`.
@@ -186,9 +188,11 @@ El job de integración instala después los requisitos de `Django-Users-App`. Su
 
 Se detiene el sprint y se revierte U1 si ocurre cualquiera de estos casos:
 
-- V1 a V6 dan un resultado distinto del esperado y corregirlo exige cambiar código en `backend/`.
-- La CI del PR falla por incompatibilidad entre `Django-Users-App` y Django `6.0.11`.
-- `C1` devuelve un aviso nuevo para un pin propuesto. En ese caso se revisa la versión y se vuelve a pedir aprobación.
+1. V1 a V6 dan un resultado distinto del esperado y corregirlo exige cambiar código en `backend/`.
+2. La CI del PR falla por incompatibilidad entre `Django-Users-App` y Django `6.0.11`.
+3. `C1` devuelve un aviso nuevo para un pin propuesto. En ese caso se revisa la versión y se vuelve a pedir aprobación.
+
+Numerados el 2026-12-26 al cerrar, para `check_plan_closure.py`; el texto no cambia.
 
 ---
 
