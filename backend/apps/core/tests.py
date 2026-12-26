@@ -7,11 +7,13 @@ configuration is correct and robust.
 """
 
 import logging
+from pathlib import Path
 from unittest.mock import patch
 
+from django.apps import apps
 from django.contrib import admin
 from django.contrib.auth.models import Group
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from apps.core.checks import check_admin_forms_are_constructible
 from django.contrib.auth import get_user_model
@@ -284,7 +286,7 @@ class SecurityMiddlewareHeaderRegressionTest(TestCase):
 
 
 class HealthCheckTest(TestCase):
-    """The liveness probe must report per-dependency state, not just 200/500."""
+    """The readiness probe must report per-dependency state, not just 200/500."""
 
     def test_reports_healthy_when_dependencies_are_reachable(self) -> None:
         """Verify a fully reachable stack yields 200 and a HEALTHY verdict."""
@@ -390,3 +392,29 @@ class AdminIntegrityCheckTest(TestCase):
             admin.site._registry[Group] = original  # noqa: SLF001
 
         self.assertTrue(any(m.id == 'core.E001' for m in messages))
+
+
+class LocalAppsHaveMigrationsTest(SimpleTestCase):
+    """Every app under `backend/apps/` must own a migrations package.
+
+    `makemigrations --check` skips an app without one and exits 0, so a new
+    model would reach a deploy with no migration and no failing check. A
+    `migrations/` directory without `__init__.py` is skipped the same way.
+    """
+
+    def test_every_local_app_has_a_migrations_package(self) -> None:
+        """Verify no installed local app lacks its migrations package."""
+        local_root = Path(__file__).resolve().parents[1]
+        local_apps = [
+            app
+            for app in apps.get_app_configs()
+            if Path(app.path).resolve().is_relative_to(local_root)
+        ]
+        missing = [
+            app.name
+            for app in local_apps
+            if not (Path(app.path) / 'migrations' / '__init__.py').is_file()
+        ]
+
+        self.assertTrue(local_apps, 'no installed app found under backend/apps/')
+        self.assertEqual(missing, [])

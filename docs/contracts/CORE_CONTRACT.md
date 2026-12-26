@@ -10,7 +10,7 @@ Formal interfaces `apps.core` exposes. Reference material: shapes and status cod
 
 ## `GET /health/`
 
-Liveness and readiness probe. Unauthenticated — an orchestrator polling it has no session, and a probe that needs credentials is a probe that fails during exactly the incident it exists to detect.
+Readiness probe. Unauthenticated — an orchestrator polling it has no session, and a probe that needs credentials is a probe that fails during exactly the incident it exists to detect.
 
 **Request**: no parameters, no body. Any method other than `GET` returns `405`.
 

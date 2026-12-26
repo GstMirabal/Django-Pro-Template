@@ -31,6 +31,38 @@
       "channel": "A",
       "recurs": null,
       "status": "drafted"
+    },
+    {
+      "id": "H-GRAPH-3",
+      "title": "check_graph_usage.py counts a text search that the hook blocked",
+      "defect": "The graph-first PreToolUse hook blocks a tree search made before the first graph query, so the search never runs. The transcript still holds the tool call, and check_graph_usage.py counts it as a violation without reading its result. With the hook registered the script then stops the close, although the hook did its job and the next call queried the graph. A transcript cannot be corrected, so only a human exception lets the close continue.",
+      "evidence": {
+        "command": "python3 .agents/scripts/check_graph_usage.py --current-sprint; echo \"rc=$?\"",
+        "output": "<session>.jsonl Bash <timestamp>\nguard: registered\nrc=2"
+      },
+      "nucleus_artifact": "scripts/check_graph_usage.py",
+      "proposed_change": "Skip a text search whose tool_result is an error from the graph-first hook, and add a test with a blocked search followed by a graph query.",
+      "pin": "v4.44.0",
+      "genericized": false,
+      "channel": "A",
+      "recurs": null,
+      "status": "drafted"
+    },
+    {
+      "id": "H-STATE-1",
+      "title": "open-sprint leaves the previous sprint's slug in current_sprint",
+      "defect": "session_state.py open-sprint writes id, status, layer, app, path and branch, and preserves the other current_sprint keys. A slug key written by an earlier version therefore keeps naming an old sprint, and the rules prohibit editing current_sprint by hand, so a host cannot correct it.",
+      "evidence": {
+        "command": "python3 .agents/scripts/session_state.py open-sprint --id 3; python3 -c \"import json; s=json.load(open('docs/active_state.json'))['current_sprint']; print(s['id'], s['slug'])\"",
+        "output": "Sprint 3 opened.\n3 001-backend-reference-scaffold"
+      },
+      "nucleus_artifact": "scripts/session_state.py",
+      "proposed_change": "Drop a stale slug in open-sprint, as it already drops a stale name, or derive it from path.",
+      "pin": "v4.44.0",
+      "genericized": false,
+      "channel": "A",
+      "recurs": null,
+      "status": "drafted"
     }
   ]
 }
