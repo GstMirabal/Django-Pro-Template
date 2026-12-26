@@ -2,7 +2,7 @@
 
 **Canonical path**: `docs/sprints/002-backend-core/IMPLEMENTATION_PLAN.md`
 **Branch**: `ai-sprint/002` · **Base**: `ai-sprint/002` at `deefcde`
-**Status**: `DRAFT`
+**Status**: `APPROVED`
 
 ---
 
@@ -24,7 +24,15 @@ Los demás pins de `requirements.txt` y `requirements-dev.txt` tienen 0 avisos. 
 for p in Django@6.0.7 sqlparse@0.5.5 certifi@2026.7.22; do echo "$p"; curl -sS "https://api.github.com/advisories?ecosystem=pip&per_page=100&affects=$p" | grep -c '"ghsa_id"'; done
 ```
 
-Las cifras se obtuvieron con un script que hace esas mismas consultas para todos los pins. La forma `curl` anterior no se ejecutó completa: la API pública agotó su cuota de peticiones. Se ejecuta antes de U1.
+Las cifras se obtuvieron con un script que hace esas mismas consultas para todos los pins. La forma `curl` anterior no se ejecutó con éxito: la API pública agotó su cuota de peticiones.
+
+**Corrección posterior a la aprobación (2026-12-26).** `C1` no sirve como puerta: con la cuota agotada imprime `0`, igual que cuando no hay avisos. La sustituye `C2`, que consulta OSV y termina con error si la petición falla. Resultado: 0 avisos en las tres versiones propuestas; con los pins actuales devuelve 21, 11 y 2 identificadores (OSV incluye alias `PYSEC`).
+
+```bash
+for p in django:6.0.11 sqlparse:0.6.1 certifi:2026.10.19; do echo "$p"; curl -fsS https://api.osv.dev/v1/query -d "{\"version\":\"${p#*:}\",\"package\":{\"name\":\"${p%:*}\",\"ecosystem\":\"PyPI\"}}" || exit 1; done
+```
+
+Sin avisos, cada consulta devuelve `{}`.
 
 **Límite de esta medición.** Las alertas de Dependabot del repositorio no se pudieron leer: `gh` no tiene credenciales en el sandbox, el servidor MCP `github` no conecta, y `mcp__agents-broker` responde por otro repositorio (`Token-Optimized-Agent-Pipeline`). El total público, 26 con 2 críticos, coincide con el recuento de alertas que registró la sesión anterior. El cierre se confirma en la pestaña de Dependabot tras el merge (fila V8).
 
@@ -188,9 +196,9 @@ Se detiene el sprint y se revierte U1 si ocurre cualquiera de estos casos:
 
 | Field | Value |
 | :--- | :--- |
-| **Approved by** | pendiente |
-| **Date** | pendiente |
-| **Plan commit at approval** | pendiente |
+| **Approved by** | GstMirabal, en el chat de la sesión |
+| **Date** | 2026-12-26 |
+| **Plan commit at approval** | `7a66bdd` |
 | **Remaining locks** | Active Sprint · QA + Tester verdicts · Human OK at close |
 
 *Phase 5 is a single attended human authorization. It MUST NOT be wrapped inside an

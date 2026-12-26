@@ -14,4 +14,15 @@ One commit carries every row, because each file records the same pin change.
 | 4 | `.gitignore` | modify: name `scripts/install.py`, add the Cursor entries | low | main session | done, same commit |
 | 5 | `CHANGELOG.md` | modify: record the pin change | low | main session | done, same commit |
 
-The dependency update for the open security advisories is outside this scope and needs its own approved plan.
+## Work: security dependency update
+
+**Provenance**: scoped by the main session on 2026-12-26 from `IMPLEMENTATION_PLAN.md`, approved by the human the same day. No `rule_validator` subagent audited this scope.
+
+| # | File | Operation | Risk | Assignee | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| U1 | `requirements.txt` | modify: Django 6.0.11, sqlparse 0.6.1, certifi 2026.10.19 | medium | main session | pending |
+| U2 | `docs/walkthroughs/CORE_WALKTHROUGH.md` | modify: Django version and test count | low | main session | pending |
+| U3 | `docs/roadmaps/GLOBAL_ROADMAP.md` | modify: add `R-004` and `R-005` | low | main session | pending |
+| U4 | `CHANGELOG.md` | modify: record the three version changes | low | main session | pending |
+
+**Human decision**: 2026-12-26; approval
