@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "id": "H-GRAPH-1",
+      "title": "QA gate needs a framework graph that session start never checks",
+      "defect": "In a host, session_probe.py checks graphify-out/graph.json relative to the current directory (the host root), while graph_battery.py reads the copy inside the framework submodule. Session start therefore prints 'graph current' while the file the QA gate needs is absent, and Gate 1 rejects a diff that touches no framework file. The file is gitignored, so every fresh clone starts without it, and the agent cannot create it because it has no write access to the submodule.",
+      "evidence": {
+        "command": "python3 .agents/scripts/graph_battery.py; echo \"rc=$?\"",
+        "output": "FAIL battery-error BatteryError: graph missing: .agents/graphify-out/graph.json\nrc=2"
+      },
+      "nucleus_artifact": "scripts/session_probe.py",
+      "proposed_change": "In a host, make probe_graph also check the submodule graph and print the exact rebuild command for the human. In agents/qa_agent.md graph_integrity_check, require graph_battery.py in a host only when the diff moves the submodule pin; otherwise report its exit code without rejecting. The battery validates framework code only: its 14 cases name framework files.",
+      "pin": "v4.44.0",
+      "genericized": false,
+      "channel": "A",
+      "recurs": null,
+      "status": "drafted"
+    },
+    {
+      "id": "H-GRAPH-2",
+      "title": "graph_query.py host form answers from the framework graph, not the host graph",
+      "defect": "agents/qa_agent.md tells a host to run 'python3 .agents/scripts/graph_query.py impact <file>'. Without --root the script reads the submodule graph, so every host source file is reported as unknown and the impact radius of a host diff is never measured. With --root set to the host root the same query answers.",
+      "evidence": {
+        "command": "python3 .agents/scripts/graph_query.py impact backend/apps/<app>/views.py; echo \"rc=$?\"; python3 .agents/scripts/graph_query.py --root . impact backend/apps/<app>/views.py; echo \"rc=$?\"",
+        "output": "graph_query: GraphQueryError: unknown file: backend/apps/<app>/views.py\nrc=2\n[\"backend/config/urls.py\"]\nrc=0"
+      },
+      "nucleus_artifact": "scripts/graph_query.py",
+      "proposed_change": "In a host, default --root to the host root through scripts/_mode.py, or add --root . to the documented host form in agents/qa_agent.md, agents/principal_agent.md, agents/rule_validator.md and rules/graphify.md.",
+      "pin": "v4.44.0",
+      "genericized": false,
+      "channel": "A",
+      "recurs": null,
+      "status": "drafted"
+    }
+  ]
+}
