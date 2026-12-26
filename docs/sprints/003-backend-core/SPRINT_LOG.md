@@ -32,6 +32,26 @@ Each dependency commit was exported with `git archive` and installed in its own 
 | V6 `docs_freshness_check.py . 3` | exit 0 |
 | V7 and V8 | not measured: they need the pull request and the merge |
 
+## Gate findings
+
+| Gate | Round | Verdict | Class | Severity | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| QA | 1 | REJECTED | charter | S1 | Q1 (S1): the U1 test accepted a `migrations/` directory without `__init__.py`. Q2 (S2): a guide check could not return `200` as written. Q3 (S2): guide and contract disagreed on the probe type. Q4 (S3): two audit stamps still name Sprint 002, to update at closeout. |
+
+## Remediation notes
+
+| Gate | Round | Command | Exit |
+| :--- | :--- | :--- | :--- |
+| QA | 1 | `pytest -q` at `6ddc743` | 0 |
+| QA | 1 | `pytest -q` with `migrations/` but no `__init__.py` | 1 |
+| QA | 1 | `pytest -q` with no `migrations/` directory | 1 |
+| QA | 1 | `ruff check .` | 0 |
+| QA | 1 | `manage.py check --fail-level WARNING` | 0 |
+| QA | 1 | `manage.py check --deploy --fail-level WARNING` | 0 |
+| QA | 1 | `manage.py makemigrations --check --dry-run` | 0 |
+
+Both exits of `1` are the expected result: the guard fires. For Q2, `/admin/login/` with both headers and `TRUST_PROXY_SSL_HEADER=true` returned `200` with the Django test client.
+
 ## Open items
 
 | Item | Detail |
