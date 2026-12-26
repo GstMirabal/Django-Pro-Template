@@ -19,4 +19,12 @@
 | U10 | `docs/roadmaps/GLOBAL_ROADMAP.md` | modify: close `R-005`, `F-008`, `R-001`; add `R-006`, `R-007` | low | main session | ✅ `ad05f99` |
 | U11 | `CHANGELOG.md` | modify: entries under `[Unreleased]` | low | main session | ✅ `09a139a` |
 
+## Work: remediation of QA round 1
+
+| # | File | Operation | Risk | Assignee | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| R1 | `backend/apps/core/tests.py` | modify: require `migrations/__init__.py` (Q1) | low | main session | ✅ `6ddc743` |
+| R2 | `docs/guides/CORE_DEPLOYMENT_GUIDE.md` | modify: headers in both `curl` checks (Q2) | low | main session | ✅ `0d8b427` |
+| R3 | `docs/contracts/CORE_CONTRACT.md` | modify: `/health/` is a readiness probe (Q3) | low | main session | done, in the commit after this table |
+
 **Human decision**: 2026-12-26; approval
