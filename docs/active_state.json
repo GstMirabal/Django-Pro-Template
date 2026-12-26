@@ -1,20 +1,23 @@
 {
   "project_name": "Django Pro Template",
-  "agents_pin": "v4.2.1",
+  "agents_pin": "v4.44.0",
   "onboarding_scenario": "C - Mature project, no agents",
   "onboarded_at": "2026-07-27",
   "onboarded_commit_sha": "f5ea84d365697d67dda090cae53d935e68eb3b29",
   "active_layer": "backend",
   "active_app": "core",
   "current_sprint": {
-    "id": "001",
+    "id": 2,
     "slug": "001-backend-reference-scaffold",
-    "status": "CLOSED",
+    "status": "CLOSED_SUCCESSFULLY",
     "stack": "backend",
-    "layer": "reference-scaffold",
+    "layer": "backend",
     "last_audit_sprint": 1,
     "last_audit_date": "2026-08-01",
-    "last_audit_commit_sha": "d6ad5df"
+    "last_audit_commit_sha": "d6ad5df",
+    "app": "core",
+    "path": "docs/sprints/002-backend-core",
+    "branch": "ai-sprint/002"
   },
   "session_status": "closed",
   "topology_version": 2,
@@ -46,5 +49,15 @@
     3,
     5,
     7
-  ]
+  ],
+  "last_updated": "2026-12-26T05:56:18Z",
+  "session_id": "20261226T052810Z-47812",
+  "session_tool": "claude-code",
+  "delegation_mode": "native",
+  "status": "CLOSED_SUCCESSFULLY",
+  "start_time": "2026-12-26T05:28:10Z",
+  "session_count": 1,
+  "end_time": "2026-12-26T05:56:18Z",
+  "resume_pointer": {},
+  "last_close_commit": "259c49ee6d75d6b565261f4e87fe4f7d38489315"
 }

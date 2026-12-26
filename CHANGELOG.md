@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Fixed
 - **`.env` now loads for every entrypoint.** It was loaded only by `manage.py`, so WSGI (gunicorn), ASGI, pytest and any plain script booted with an empty environment and failed on `DJANGO_SECRET_KEY`. Docker hid this — container runtimes inject the variables directly — but a gunicorn deployment on a host with a `.env` file did not start. #001
 - **Optional boolean keys reach their default.** `config.toml.example` declares each as `KEY = "$KEY"`, so `envtoml` interpolates an unset variable to an empty string; the key is present and `dict.get(key, fallback)` never reaches its fallback. Following this project's own README aborted startup on `TRUST_PROXY_SSL_HEADER`. #001
@@ -25,6 +27,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 - `docs/audits/AUDIT_001_BACKEND.md`, `docs/roadmaps/GLOBAL_ROADMAP.md`, `docs/contracts/CORE_CONTRACT.md`, and the sprint log. #001
 
 ### Changed
+- **Django 6.0.7 → 6.0.11, sqlparse 0.5.5 → 0.6.1, certifi 2026.7.22 → 2026.10.19** (`ef122bc`). Closes the 26 published security advisories on the previous pins, two of them critical, with no application-code change. A derived project that uses Django's cache middleware or `cache_page()` should clear its cache after upgrading. #002
+- `chore(deps): pin .agents to v4.44.0` (from `763fe54`, `v4.3.0` plus five commits). The framework repository rewrote its published history, so the previous pin was no longer reachable from its `main`. `docs/active_state.json` records the new pin and opens Sprint #002. #002
 - **Django 5.2.16 → 6.0.7**, across ten dependency bumps, with no application-code change. #001
 - `docs/active_state.json` is now tracked: `docs_freshness_check.py` reads it, and `start_workflow.md` treats its absence as an un-onboarded host, so ignoring it made every fresh clone re-run the onboarding scaffold. #001
 - Governance: `topology_map` as flat string paths and `current_sprint` carrying `last_audit_sprint`, which is what the freshness gate actually reads. #001
