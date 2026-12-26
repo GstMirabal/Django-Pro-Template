@@ -19,7 +19,7 @@ def health_check(request: HttpRequest) -> JsonResponse:
 
     Each dependency is probed independently, so one failing subsystem degrades
     the response without masking the state of the other. Plain Django rather
-    than a framework view: this project ships no REST framework, and a liveness
+    than a framework view: this project ships no REST framework, and a readiness
     probe is not a reason to add one.
 
     Args:
