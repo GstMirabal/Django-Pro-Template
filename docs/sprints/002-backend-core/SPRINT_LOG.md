@@ -22,11 +22,36 @@ Commits tagged `#002` reached `main` on 2026-08-01 and 2026-08-02 without a spri
 
 **Human decision (2026-12-26)**: the update was approved together with the Claude Code permission changes, the mandatory Bash sandbox and the automatic tag updates that `sync_agents_pin.py` performs at session start.
 
+## Security dependency update
+
+`IMPLEMENTATION_PLAN.md` holds the decisions and `task_scope.md` the unit status.
+
+| Check | Result on 2026-12-26, tree of `ef122bc` with the new pins installed |
+| :--- | :--- |
+| V1 `ruff check .` | exit 0 |
+| V2 `pytest -q` | exit 0, 20 passed |
+| V3 `manage.py check` | exit 0 |
+| V4 `manage.py check --deploy` | exit 0 |
+| V5 `makemigrations --check` | exit 0; does not cover `apps.core` (`R-005`) |
+| V6 `docs_freshness_check.py . 2` | exit 0 |
+| C2, OSV query | no advisories on the three new versions |
+| V7, V8 | pending: they need the pull request and the merge |
+
+## Gate findings
+
+| Gate | Round | Verdict | Class | Severity | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| QA | 1 | REJECTED | charter | S2 | No defect in the diff. F1 (S2): `graph_battery.py` exits 2. F2 (S3): `fe6d52d` stages four sprint records in one commit. |
+| Tester | 1 | APPROVED | none | none | 20 passed; four manage.py and lint checks exit 0; a deliberate break in `views.py` made the suite exit 1. Ran before F1 was decided. |
+
+**F1 analysis**: the project graph was rebuilt with `graph_update.py --force` (exit 0) and answers queries on `backend/`. The battery still exits 2: by default it reads `.agents/graphify-out/graph.json`, which does not exist and which the sandbox does not let the agent write; with `--root` on this repository it looks for framework files such as `scripts/session_start.py` at the host root. `requirements.txt` has no node in the graph.
+
 ## Open items
 
 | Item | Detail |
 | :--- | :--- |
-| Dependency advisories | Django, certifi and sqlparse have open Dependabot alerts. Closing them requires Django 6.0.11, certifi 2026.10.18 and sqlparse 0.6.1 or later. |
+| Dependency advisories | Fixed on this branch in `ef122bc`. The repository alerts close only after the merge into `main`; the pull request CI has not run. |
+| QA verdict | Gate 1 is `REJECTED` on the graph check and waits for a human decision. |
 | `graphify` MCP server | It does not start: the `mcp` package is absent from `requirements-core.txt`. |
 | `current_sprint.slug` in the anchor | It still names Sprint 001. `session_state.py open-sprint` does not write that key. |
 | Tests inside the sandbox | A plain `pytest` fails because the sandbox denies reading `.env`. The agent runs the suite on a `git archive` export of the tracked files, with `config.toml.example` copied to `config.toml` and the dummy variables of `django-ci.yml`. A terminal outside the sandbox runs `pytest` unchanged. |
