@@ -25,6 +25,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 - `docs/audits/AUDIT_001_BACKEND.md`, `docs/roadmaps/GLOBAL_ROADMAP.md`, `docs/contracts/CORE_CONTRACT.md`, and the sprint log. #001
 
 ### Changed
+- **Django 6.0.7 → 6.0.11, sqlparse 0.5.5 → 0.6.1, certifi 2026.7.22 → 2026.10.19** (`ef122bc`). Closes the 26 published security advisories on the previous pins, two of them critical, with no application-code change. A derived project that uses Django's cache middleware or `cache_page()` should clear its cache after upgrading. #002
 - `chore(deps): pin .agents to v4.44.0` (from `763fe54`, `v4.3.0` plus five commits). The framework repository rewrote its published history, so the previous pin was no longer reachable from its `main`. `docs/active_state.json` records the new pin and opens Sprint #002. #002
 - **Django 5.2.16 → 6.0.7**, across ten dependency bumps, with no application-code change. #001
 - `docs/active_state.json` is now tracked: `docs_freshness_check.py` reads it, and `start_workflow.md` treats its absence as an un-onboarded host, so ignoring it made every fresh clone re-run the onboarding scaffold. #001
