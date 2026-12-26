@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-26
+
 ### Fixed
 - **CI detects a missing migration in `apps.core`** (`17d6ac4`, `6ddc743`). The app had no `migrations/` package, so `makemigrations --check` skipped it and exited `0`. A new test fails for any installed app under `backend/apps/` without that package; a derived project that copies it gets the same check. #003
 
