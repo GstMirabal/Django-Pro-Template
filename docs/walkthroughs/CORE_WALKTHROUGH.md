@@ -1,6 +1,6 @@
 # 🏁 Walkthrough: CORE
 **File**: `docs/walkthroughs/CORE_WALKTHROUGH.md` (RA-06 Option B naming)
-**Last updated**: Sprint #002 (Security dependency update)
+**Last updated**: Sprint #003 (Maintenance)
 
 ---
 
@@ -12,6 +12,7 @@
 | #000 | Containerized Deploy (Round 4) | Added a production `Dockerfile` (multi-stage, non-root, own `HEALTHCHECK`) and `docker-entrypoint.sh` (`migrate` + `collectstatic` on every start), `whitenoise` for static files, an optional `backend` service in `docker-compose.yml`, hardened the `db` service (pinned patch, healthcheck, `127.0.0.1`-only port, restart policy), added the `docker` ecosystem to Dependabot, and wrote `docs/guides/CORE_DEPLOYMENT_GUIDE.md` (guide-level, not tied to one hosting platform). The existing local-dev flow (`docker-compose up -d db` + Django via `venv`) is unchanged. |
 | #001 | Reference scaffold | Established this repository as the backend scaffold the other Django hosts copy from. Full audit under the `.agents` protocol (`docs/audits/AUDIT_001_BACKEND.md`, 8 findings): fixed `.env` loading that only ran under `manage.py`, optional boolean keys that could never reach their default, application loggers that reached no handler, and a `.gitignore` rule pointing at the wrong log directory. Added a `/health/` endpoint, the `core.E001` admin-integrity system check, an explicit `CACHES` block with optional Redis, a pytest harness running on in-RAM SQLite, and four retroactive ADRs. Upgraded to Django 6.0.7 across ten dependency bumps with no code change. Extracted the pipeline to a reusable workflow. |
 | #002 | Security dependency update | Moved Django to 6.0.11, sqlparse to 0.6.1 and certifi to 2026.10.19, which closes 26 published advisories, two of them critical, with no application-code change. Pinned `.agents` to `v4.44.0`. |
+| #003 | Maintenance | `apps.core` has a migrations package and a test guards every local app; `/health/` is documented as a readiness probe. |
 | (pre-`.agents`) | Django 5.2 project scaffolded | `config.toml`/`.env`-driven settings, structured (console + rotating file + JSON) logging, `apps.core` registered as the first local app. |
 | (pre-`.agents`) | Password hardening | Custom `PasswordComplexityValidator` added alongside Django's built-in validators and `pwned_passwords_django`. |
 
