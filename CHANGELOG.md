@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 - envtoml 0.4.0 → 0.5.0 (`59a83c6`), cffi 2.1.0 → 2.1.1 and packaging 26.2 → 26.4 (`cded477`). #003
 - Development only: ruff 0.15.8 → 0.17.8 and pytest-django 4.10.0 → 4.14.0 (`70bd4b8`). #003
 - Dependabot opens one pull request per ecosystem for minor and patch updates (`d87b7ff`). #003
+- The integration job in `ci.yml` generates its `DJANGO_SECRET_KEY` on each run instead of carrying a literal (`be634b0`). #003
 - `docs/guides/CORE_DEPLOYMENT_GUIDE.md` documents how to probe `/health/` and when to use Redis, including the `redis` package that `REDIS_URL` needs and the template does not ship (`310c51a`). #003
 
 ## [0.2.0] - 2026-12-26
