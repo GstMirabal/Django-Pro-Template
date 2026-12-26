@@ -39,7 +39,7 @@ backend/            Django project (WSGI app via gunicorn in production).
                      system check that constructs every registered admin form
                      and formset so a broken one fails at check time rather
                      than on a 500 — and PasswordComplexityValidator, wired
-                     into AUTH_PASSWORD_VALIDATORS. 20 tests.
+                     into AUTH_PASSWORD_VALIDATORS. 21 tests.
 Dockerfile          Multi-stage production image (non-root, gunicorn,
                     docker-entrypoint.sh runs migrate+collectstatic on start).
                     Optional `backend` service in docker-compose.yml builds
