@@ -12,7 +12,7 @@
 | U3 | `requirements.txt` | modify: cffi 2.1.1 and packaging 26.4 | low | main session | ✅ `cded477` |
 | U4 | `requirements-dev.txt` | modify: ruff 0.17.8 and pytest-django 4.14.0 | low | main session | ✅ `70bd4b8` |
 | U5 | `.github/dependabot.yml` | modify: one minor-and-patch group per ecosystem, limit of 5 pull requests | low | main session | ✅ `d87b7ff` |
-| U6 | `.github/workflows/ci.yml` | modify: `sprint-id` from 2 to 3 | low | main session | blocked: see `SPRINT_LOG.md`, Open items |
+| U6 | `.github/workflows/ci.yml` | modify: `sprint-id` from 2 to 3 | low | main session | ✅ `8b89f8d` |
 | U7 | `docs/guides/CORE_DEPLOYMENT_GUIDE.md` | modify: health probes, cache choice, `redis` client | low | main session | ✅ `310c51a` |
 | U8 | `docs/walkthroughs/CORE_WALKTHROUGH.md` | modify: 21 tests | low | main session | ✅ `8d67161` |
 | U9 | `docs/0_SYSTEM_OVERVIEW.md` | modify: 21 tests | low | main session | ✅ `0a66d88` |
@@ -29,5 +29,13 @@
 | R4 | `backend/apps/core/views.py` | modify: docstring term (R2-1) | low | main session | ✅ `634d191` |
 | R5 | `backend/apps/core/tests.py` | modify: docstring term (R2-1) | low | main session | ✅ `cd993a7` |
 | R6 | `CHANGELOG.md` | modify: cite `6ddc743` (R2-2) | low | main session | ✅ `bba145f` |
+
+## Work: unblocking U6
+
+The human chose the run-time key over a scan waiver on 2026-12-26.
+
+| # | File | Operation | Risk | Assignee | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| U6a | `.github/workflows/ci.yml` | modify: generate `DJANGO_SECRET_KEY` in the integration job | low | main session | ✅ `be634b0` |
 
 **Human decision**: 2026-12-26; approval
