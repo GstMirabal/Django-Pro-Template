@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Fixed
 - **`.env` now loads for every entrypoint.** It was loaded only by `manage.py`, so WSGI (gunicorn), ASGI, pytest and any plain script booted with an empty environment and failed on `DJANGO_SECRET_KEY`. Docker hid this — container runtimes inject the variables directly — but a gunicorn deployment on a host with a `.env` file did not start. #001
 - **Optional boolean keys reach their default.** `config.toml.example` declares each as `KEY = "$KEY"`, so `envtoml` interpolates an unset variable to an empty string; the key is present and `dict.get(key, fallback)` never reaches its fallback. Following this project's own README aborted startup on `TRUST_PROXY_SSL_HEADER`. #001
