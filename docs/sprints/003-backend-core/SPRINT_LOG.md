@@ -11,3 +11,29 @@
 ## Phase order
 
 Phases 4.1 to 4.3 were written after the approval and before U1. The approved plan declares that order.
+
+## Checks
+
+Each dependency commit was exported with `git archive` and installed in its own virtual environment.
+
+| Check | `59a83c6` (U2) | `cded477` (U3) | `70bd4b8` (U4) |
+| :--- | :--- | :--- | :--- |
+| V1 `ruff check .` | exit 0 | exit 0 | exit 0 |
+| V2 `pytest -q` | exit 0, 21 passed | exit 0, 21 passed | exit 0, 21 passed |
+| V3 `manage.py check --fail-level WARNING` | exit 0 | exit 0 | exit 0 |
+| V4 `manage.py check --deploy --fail-level WARNING` | exit 0 | exit 0 | exit 0 |
+| V5 `makemigrations --check --dry-run` | exit 0 | exit 0 | exit 0 |
+
+| Check | Result on 2026-12-26 |
+| :--- | :--- |
+| Test of U1 without the package | exit 1, `['apps.core'] != []` |
+| `check_fix_reproduces.py --range 8c138c5..HEAD` | exit 0, 1 fix commit, 0 violations |
+| `check_remediation_chain.py --range 8c138c5..HEAD` | exit 0, 0 chains |
+| V6 `docs_freshness_check.py . 3` | exit 0 |
+| V7 and V8 | not measured: they need the pull request and the merge |
+
+## Open items
+
+| Item | Detail |
+| :--- | :--- |
+| U6, `sprint-id` in `ci.yml` | Not committed. The pre-commit secret scan rejects the file because of the literal `DJANGO_SECRET_KEY` on lines 133 and 147, present since `f57ddeb` and used only by the integration job. The options are a waiver comment or a key generated at run time; the human decides. `docs_freshness_check.py . 2` also exits 0, so CI does not depend on U6. |
