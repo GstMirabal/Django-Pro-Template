@@ -2,7 +2,7 @@
 **Sprint ID**: 002
 **Branch**: `ai-sprint/002`
 **Opened in the anchor**: 2026-12-26
-**Status**: `OPEN`
+**Status**: `CLOSED`
 
 ---
 
@@ -76,7 +76,7 @@ Commits tagged `#002` reached `main` on 2026-08-01 and 2026-08-02 without a spri
 ## 🏁 Sprint Progression
 
 - [x] **Phases 1 to 7**: see `PHASE_REGISTER.md`.
-- [ ] **Phase 8 (Sprint Closeout)**
+- [x] **Phase 8 (Sprint Closeout)**
     - `[x]` `host_term_scan`: exit 0, `ok`.
     - `[x]` `check_task_scope.py`, `check_gate_log.py`, `check_readme_counts.py`, `check_graph_usage.py`, `submodule_purity.py` and `branch_sovereignty.py audit`: exit 0.
     - `[x]` `unit_cost.py`: exit 0; U1 used 5521 fresh tokens, U2 to U4 were not attributed.
@@ -84,7 +84,9 @@ Commits tagged `#002` reached `main` on 2026-08-01 and 2026-08-02 without a spri
     - `[x]` `model_ledger_regen`: not run; its target writes inside the submodule.
     - `[x]` `rules_optimization`: not run; no governance rule changed.
     - `[x]` `noise_purge`: `backend/templates/` and `backend/mediafiles/` are empty, untracked and named by the settings; kept.
-    - `[ ]` Knowledge routing, memory purge and seal.
+    - `[x]` Knowledge routing, confirmed by the human on 2026-12-26: `F-20261226-GH01` and `F-20261226-AD01` are `host`; the graph findings are `nucleus` (`H-GRAPH-1`, `H-GRAPH-2`); the two `raw_errors.json` entries are `discard`.
+    - `[x]` `memory_wipe`: `memory/telemetry/raw_errors.json` deleted after that confirmation.
+    - `[x]` Seal: version `0.2.0`, chosen by the human; the seal is the last commit of this branch.
 
 ## Open items
 

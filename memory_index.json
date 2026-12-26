@@ -1,6 +1,6 @@
 {
-  "last_update": "2026-07-29",
-  "sprint_id": "H-002-Backend",
+  "last_update": "2026-12-26",
+  "sprint_id": "002",
   "_schema": "Entries are summary-only Knowledge Items. The 'file' field is omitted once the raw log has been purged (agents.md §4 definitive_amnesia) — the 1-line summary IS the retained knowledge.",
   "items": [
     {
@@ -18,6 +18,16 @@
     {
       "id": "F-20260729-CI02",
       "summary": "A Dependabot bump of a config-loading library (envtoml, dj-database-url) can break Django boot entirely via an API-contract change invisible in that library's own changelog scope — envtoml 0.4.0 required binary-mode file handles, breaking settings.py's text-mode open() until hotfix H-002-Backend. Manually run manage.py check with the new pinned version before merging any such bump; a green CI isn't sufficient proof since CI can independently be red for an unrelated reason (as it was for H-001-CI at the same time)."
+    },
+    {
+      "id": "F-20261226-GH01",
+      "summary": "Inside the Bash sandbox `git push` and `gh` have no GitHub credentials and the `agents-broker` MCP server answers for another repository, so the human runs the push, the pull request and the merge from their own terminal.",
+      "routing_class": "host"
+    },
+    {
+      "id": "F-20261226-AD01",
+      "summary": "Counting results of the public GitHub advisories API with `grep -c` prints 0 when the request quota is exhausted, which looks like a clean result, so query OSV with `curl -f` instead.",
+      "routing_class": "host"
     }
   ]
 }

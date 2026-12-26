@@ -2,7 +2,7 @@
 
 **Canonical path**: `docs/sprints/002-backend-core/IMPLEMENTATION_PLAN.md`
 **Branch**: `ai-sprint/002` · **Base**: `ai-sprint/002` at `deefcde`
-**Status**: `APPROVED`
+**Status**: `CLOSED`
 
 ---
 
