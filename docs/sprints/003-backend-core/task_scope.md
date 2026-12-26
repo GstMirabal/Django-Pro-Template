@@ -19,12 +19,15 @@
 | U10 | `docs/roadmaps/GLOBAL_ROADMAP.md` | modify: close `R-005`, `F-008`, `R-001`; add `R-006`, `R-007` | low | main session | ✅ `ad05f99` |
 | U11 | `CHANGELOG.md` | modify: entries under `[Unreleased]` | low | main session | ✅ `09a139a` |
 
-## Work: remediation of QA round 1
+## Work: remediation of QA findings
 
 | # | File | Operation | Risk | Assignee | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | R1 | `backend/apps/core/tests.py` | modify: require `migrations/__init__.py` (Q1) | low | main session | ✅ `6ddc743` |
 | R2 | `docs/guides/CORE_DEPLOYMENT_GUIDE.md` | modify: headers in both `curl` checks (Q2) | low | main session | ✅ `0d8b427` |
-| R3 | `docs/contracts/CORE_CONTRACT.md` | modify: `/health/` is a readiness probe (Q3) | low | main session | done, in the commit after this table |
+| R3 | `docs/contracts/CORE_CONTRACT.md` | modify: `/health/` is a readiness probe (Q3) | low | main session | ✅ `c8f9a62` |
+| R4 | `backend/apps/core/views.py` | modify: docstring term (R2-1) | low | main session | ✅ `634d191` |
+| R5 | `backend/apps/core/tests.py` | modify: docstring term (R2-1) | low | main session | ✅ `cd993a7` |
+| R6 | `CHANGELOG.md` | modify: cite `6ddc743` (R2-2) | low | main session | ✅ `bba145f` |
 
 **Human decision**: 2026-12-26; approval
