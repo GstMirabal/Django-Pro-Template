@@ -37,6 +37,7 @@ Each dependency commit was exported with `git archive` and installed in its own 
 | Gate | Round | Verdict | Class | Severity | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | QA | 1 | REJECTED | charter | S1 | Q1 (S1): the U1 test accepted a `migrations/` directory without `__init__.py`. Q2 (S2): a guide check could not return `200` as written. Q3 (S2): guide and contract disagreed on the probe type. Q4 (S3): two audit stamps still name Sprint 002, to update at closeout. |
+| QA | 2 | RECORD | testifying | S2 | Q1 to Q3 resolved. R2-1 (S2): two docstrings still said liveness, fixed in `634d191` and `cd993a7`. R2-2 (S3): changelog SHA, fixed in `bba145f`. |
 
 ## Remediation notes
 
