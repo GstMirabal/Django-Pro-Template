@@ -42,16 +42,17 @@ Commits tagged `#002` reached `main` on 2026-08-01 and 2026-08-02 without a spri
 | Gate | Round | Verdict | Class | Severity | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | QA | 1 | REJECTED | charter | S2 | No defect in the diff. F1 (S2): `graph_battery.py` exits 2. F2 (S3): `fe6d52d` stages four sprint records in one commit. |
-| Tester | 1 | APPROVED | none | none | 20 passed; four manage.py and lint checks exit 0; a deliberate break in `views.py` made the suite exit 1. Ran before F1 was decided. |
+| Tester | 1 | APPROVED | none | none | 20 passed; four manage.py and lint checks exit 0; a deliberate break in `views.py` made the suite exit 1. Ran before F1 was resolved. |
+| QA | 2 | RECORD | testifying | S3 | F1 resolved. F2 stays as a note: `5ca73a4` also stages two sprint records. |
 
-**F1 analysis**: the project graph was rebuilt with `graph_update.py --force` (exit 0) and answers queries on `backend/`. The battery still exits 2: by default it reads `.agents/graphify-out/graph.json`, which does not exist and which the sandbox does not let the agent write; with `--root` on this repository it looks for framework files such as `scripts/session_start.py` at the host root. `requirements.txt` has no node in the graph.
+**F1, resolved**: `graph_battery.py` validates the graph of the framework's own code, `.agents/graphify-out/graph.json`, which did not exist. The sandbox denies the agent writes under `.agents`, so the human ran `graph_update.py --force` there on 2026-12-26. The battery then exited 0: 14 cases, 0 inverted edges. `requirements.txt` has no node in the graph; `git grep` lists its consumers.
 
 ## Open items
 
 | Item | Detail |
 | :--- | :--- |
 | Dependency advisories | Fixed on this branch in `ef122bc`. The repository alerts close only after the merge into `main`; the pull request CI has not run. |
-| QA verdict | Gate 1 is `REJECTED` on the graph check and waits for a human decision. |
+| Framework graph after a pin change | QA needs `.agents/graphify-out/graph.json`, and session start reported the graph as current while that file was missing. Candidate for `feedback_upstream`. |
 | `graphify` MCP server | It does not start: the `mcp` package is absent from `requirements-core.txt`. |
 | `current_sprint.slug` in the anchor | It still names Sprint 001. `session_state.py open-sprint` does not write that key. |
 | Tests inside the sandbox | A plain `pytest` fails because the sandbox denies reading `.env`. The agent runs the suite on a `git archive` export of the tracked files, with `config.toml.example` copied to `config.toml` and the dummy variables of `django-ci.yml`. A terminal outside the sandbox runs `pytest` unchanged. |
