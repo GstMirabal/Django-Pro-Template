@@ -52,7 +52,7 @@ Commits tagged `#002` reached `main` on 2026-08-01 and 2026-08-02 without a spri
 | Item | Detail |
 | :--- | :--- |
 | Dependency advisories | Fixed on this branch in `ef122bc`. The repository alerts close only after the merge into `main`; the pull request CI has not run. |
-| Framework graph after a pin change | QA needs `.agents/graphify-out/graph.json`, and session start reported the graph as current while that file was missing. Drafted as `H-GRAPH-1` and `H-GRAPH-2` in `docs/audits/UPSTREAM_OUTBOX.json`; the human signs `genericized`. |
+| Framework graph after a pin change | QA needs `.agents/graphify-out/graph.json`, and session start reported the graph as current while that file was missing. Drafted as `H-GRAPH-1` and `H-GRAPH-2` in `docs/audits/UPSTREAM_OUTBOX.json`; the human signed both as genericized on 2026-12-26. |
 | `graphify` MCP server | It does not start: the `mcp` package is absent from `requirements-core.txt`. |
 | `current_sprint.slug` in the anchor | It still names Sprint 001. `session_state.py open-sprint` does not write that key. |
 | Tests inside the sandbox | A plain `pytest` fails because the sandbox denies reading `.env`. The agent runs the suite on a `git archive` export of the tracked files, with `config.toml.example` copied to `config.toml` and the dummy variables of `django-ci.yml`. A terminal outside the sandbox runs `pytest` unchanged. |

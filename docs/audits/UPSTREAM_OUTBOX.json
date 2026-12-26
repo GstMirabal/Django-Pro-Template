@@ -11,7 +11,7 @@
       "nucleus_artifact": "scripts/session_probe.py",
       "proposed_change": "In a host, make probe_graph also check the submodule graph and print the exact rebuild command for the human. In agents/qa_agent.md graph_integrity_check, require graph_battery.py in a host only when the diff moves the submodule pin; otherwise report its exit code without rejecting. The battery validates framework code only: its 14 cases name framework files.",
       "pin": "v4.44.0",
-      "genericized": false,
+      "genericized": true,
       "channel": "A",
       "recurs": null,
       "status": "drafted"
@@ -27,7 +27,7 @@
       "nucleus_artifact": "scripts/graph_query.py",
       "proposed_change": "In a host, default --root to the host root through scripts/_mode.py, or add --root . to the documented host form in agents/qa_agent.md, agents/principal_agent.md, agents/rule_validator.md and rules/graphify.md.",
       "pin": "v4.44.0",
-      "genericized": false,
+      "genericized": true,
       "channel": "A",
       "recurs": null,
       "status": "drafted"
