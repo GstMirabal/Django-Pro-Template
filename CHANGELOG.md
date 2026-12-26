@@ -9,7 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 ## [Unreleased]
 
 ### Fixed
-- **CI detects a missing migration in `apps.core`** (`17d6ac4`). The app had no `migrations/` package, so `makemigrations --check` skipped it and exited `0`. A new test fails for any installed app under `backend/apps/` without that package; a derived project that copies it gets the same check. #003
+- **CI detects a missing migration in `apps.core`** (`17d6ac4`, `6ddc743`). The app had no `migrations/` package, so `makemigrations --check` skipped it and exited `0`. A new test fails for any installed app under `backend/apps/` without that package; a derived project that copies it gets the same check. #003
 
 ### Changed
 - envtoml 0.4.0 → 0.5.0 (`59a83c6`), cffi 2.1.0 → 2.1.1 and packaging 26.2 → 26.4 (`cded477`). #003
