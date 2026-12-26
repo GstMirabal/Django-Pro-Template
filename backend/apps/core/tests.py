@@ -286,7 +286,7 @@ class SecurityMiddlewareHeaderRegressionTest(TestCase):
 
 
 class HealthCheckTest(TestCase):
-    """The liveness probe must report per-dependency state, not just 200/500."""
+    """The readiness probe must report per-dependency state, not just 200/500."""
 
     def test_reports_healthy_when_dependencies_are_reachable(self) -> None:
         """Verify a fully reachable stack yields 200 and a HEALTHY verdict."""
