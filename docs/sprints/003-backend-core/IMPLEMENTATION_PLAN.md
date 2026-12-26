@@ -2,7 +2,7 @@
 
 **Canonical path**: `docs/sprints/003-backend-core/IMPLEMENTATION_PLAN.md`
 **Branch**: `ai-sprint/003` · **Base**: `main` at `8c138c5`
-**Status**: `DRAFT`
+**Status**: `EXECUTING`
 
 ---
 
@@ -178,9 +178,9 @@ V1 a V5 usan las variables de `.github/workflows/django-ci.yml` y `config.toml.e
 
 | Field | Value |
 | :--- | :--- |
-| **Approved by** | Pendiente |
-| **Date** | Pendiente |
-| **Plan commit at approval** | Pendiente |
+| **Approved by** | GstMirabal, en el chat de la sesión |
+| **Date** | 2026-12-26 |
+| **Plan commit at approval** | `6ead984` |
 | **Remaining locks** | Active Sprint · QA + Tester verdicts · Human OK at close |
 
 *Phase 5 is a single attended human authorization. It MUST NOT be wrapped inside an
