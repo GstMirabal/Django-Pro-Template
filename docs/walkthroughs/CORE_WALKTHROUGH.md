@@ -22,7 +22,7 @@ The backend boots from any entrypoint — `manage.py`, WSGI, ASGI or pytest — 
 
 The project-level security stack is verified rather than merely present: CSP in `django-csp` 4.0 dict format, CORS/CSRF for a decoupled frontend, `django-axes` lockout tested against the real login flow, `Permissions-Policy`, and strict boolean parsing on the four security-relevant settings. `manage.py check --deploy` under a real `DEBUG=false` boot returns zero issues, and CI runs that same boot on every push.
 
-Runs on Django 6.0.7. The suite is 19 tests on an in-RAM SQLite database, needing neither Docker nor a reachable PostgreSQL.
+Runs on Django 6.0.11. The suite is 20 tests on an in-RAM SQLite database, needing neither Docker nor a reachable PostgreSQL.
 
 Implements: `docs/architecture/CORE_BLUEPRINT.md`.
 
