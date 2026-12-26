@@ -4,7 +4,7 @@
 
 ---
 
-Backlog derived from `docs/audits/AUDIT_001_BACKEND.md`. Every item traces to a verified finding — nothing here is speculative.
+Backlog derived from `docs/audits/AUDIT_001_BACKEND.md`. Items added later name their own evidence. Every item traces to a verified finding — nothing here is speculative.
 
 ## ✅ Closed in Sprint #001
 
@@ -28,6 +28,8 @@ Backlog derived from `docs/audits/AUDIT_001_BACKEND.md`. Every item traces to a 
 | F-008 | `dependabot.yml` declares no grouping and no `open-pull-requests-limit`. With Dependabot now enabled at the repository level, a routine week can open one pull request per package. | Low |
 | R-001 | `docs/guides/CORE_DEPLOYMENT_GUIDE.md` predates the `/health/` endpoint and the `CACHES` block; neither is documented as a deployment concern. | Low |
 | R-003 | C4 Level 3 stays advisory while `backend/apps/` holds a single container. It becomes required as soon as a second app is installed. | Informational |
+| R-004 | sqlparse 0.6.1 is the final release of that package: its maintainer announced that no further versions, security fixes included, are planned. Django requires sqlparse, so a replacement depends on Django. Check each Django release for a change to this dependency. | Medium |
+| R-005 | The missing-migrations check in CI does not cover `apps.core`. The app has no `migrations/` package, so `makemigrations --check` skips it and reports no changes when a model is added. Verified on 2026-12-26: exit `0` without the package, exit `1` with it. | Medium |
 
 ## Deferred by design
 
