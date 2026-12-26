@@ -9,7 +9,7 @@
   "current_sprint": {
     "id": 2,
     "slug": "001-backend-reference-scaffold",
-    "status": "OPEN",
+    "status": "CLOSED_SUCCESSFULLY",
     "stack": "backend",
     "layer": "backend",
     "last_audit_sprint": 1,
@@ -50,5 +50,14 @@
     5,
     7
   ],
-  "last_updated": "2026-12-26T05:20:02Z"
+  "last_updated": "2026-12-26T05:56:18Z",
+  "session_id": "20261226T052810Z-47812",
+  "session_tool": "claude-code",
+  "delegation_mode": "native",
+  "status": "CLOSED_SUCCESSFULLY",
+  "start_time": "2026-12-26T05:28:10Z",
+  "session_count": 1,
+  "end_time": "2026-12-26T05:56:18Z",
+  "resume_pointer": {},
+  "last_close_commit": "259c49ee6d75d6b565261f4e87fe4f7d38489315"
 }
