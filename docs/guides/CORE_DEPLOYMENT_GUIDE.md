@@ -75,7 +75,7 @@ Run the production `Dockerfile` image (locally or on a real host) instead of the
 ## 4. Verify it worked
 ```bash
 docker ps   # backend and db both show a "healthy" status
-curl -I http://localhost:8000/admin/login/
+curl -I -H "Host: <allowed-host>" -H "X-Forwarded-Proto: https" http://localhost:8000/admin/login/
 ```
 Expected output: `200 OK` from the `curl`, and both containers report `healthy` in `docker ps`.
 
@@ -83,7 +83,7 @@ Then check the dependencies:
 ```bash
 curl -i -H "Host: <allowed-host>" -H "X-Forwarded-Proto: https" http://localhost:8000/health/
 ```
-Expected output: `200 OK` with `"system": "HEALTHY"`. With `DEBUG=false`, this needs `TRUST_PROXY_SSL_HEADER="true"`; without it, both `curl` commands get a `301`, so check through your proxy's `https://` address instead.
+Expected output: `200 OK` with `"system": "HEALTHY"`. With `DEBUG=false`, both `curl` commands need `TRUST_PROXY_SSL_HEADER="true"`. Without it they get a `301`, so check through your proxy's `https://` address instead.
 
 ## 5. If something goes wrong
 | Symptom | Likely cause | Fix |
