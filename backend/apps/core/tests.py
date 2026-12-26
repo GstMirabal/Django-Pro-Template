@@ -7,7 +7,6 @@ configuration is correct and robust.
 """
 
 import logging
-from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
 
@@ -399,7 +398,8 @@ class LocalAppsHaveMigrationsTest(SimpleTestCase):
     """Every app under `backend/apps/` must own a migrations package.
 
     `makemigrations --check` skips an app without one and exits 0, so a new
-    model would reach a deploy with no migration and no failing check.
+    model would reach a deploy with no migration and no failing check. A
+    `migrations/` directory without `__init__.py` is skipped the same way.
     """
 
     def test_every_local_app_has_a_migrations_package(self) -> None:
@@ -413,7 +413,7 @@ class LocalAppsHaveMigrationsTest(SimpleTestCase):
         missing = [
             app.name
             for app in local_apps
-            if find_spec(f'{app.name}.migrations') is None
+            if not (Path(app.path) / 'migrations' / '__init__.py').is_file()
         ]
 
         self.assertTrue(local_apps, 'no installed app found under backend/apps/')
