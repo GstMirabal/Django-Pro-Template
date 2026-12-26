@@ -25,6 +25,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 - `docs/audits/AUDIT_001_BACKEND.md`, `docs/roadmaps/GLOBAL_ROADMAP.md`, `docs/contracts/CORE_CONTRACT.md`, and the sprint log. #001
 
 ### Changed
+- `chore(deps): pin .agents to v4.44.0` (from `763fe54`, `v4.3.0` plus five commits). The framework repository rewrote its published history, so the previous pin was no longer reachable from its `main`. `docs/active_state.json` records the new pin and opens Sprint #002. #002
 - **Django 5.2.16 → 6.0.7**, across ten dependency bumps, with no application-code change. #001
 - `docs/active_state.json` is now tracked: `docs_freshness_check.py` reads it, and `start_workflow.md` treats its absence as an un-onboarded host, so ignoring it made every fresh clone re-run the onboarding scaffold. #001
 - Governance: `topology_map` as flat string paths and `current_sprint` carrying `last_audit_sprint`, which is what the freshness gate actually reads. #001

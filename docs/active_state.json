@@ -1,20 +1,23 @@
 {
   "project_name": "Django Pro Template",
-  "agents_pin": "v4.2.1",
+  "agents_pin": "v4.44.0",
   "onboarding_scenario": "C - Mature project, no agents",
   "onboarded_at": "2026-07-27",
   "onboarded_commit_sha": "f5ea84d365697d67dda090cae53d935e68eb3b29",
   "active_layer": "backend",
   "active_app": "core",
   "current_sprint": {
-    "id": "001",
+    "id": 2,
     "slug": "001-backend-reference-scaffold",
-    "status": "CLOSED",
+    "status": "OPEN",
     "stack": "backend",
-    "layer": "reference-scaffold",
+    "layer": "backend",
     "last_audit_sprint": 1,
     "last_audit_date": "2026-08-01",
-    "last_audit_commit_sha": "d6ad5df"
+    "last_audit_commit_sha": "d6ad5df",
+    "app": "core",
+    "path": "docs/sprints/002-backend-core",
+    "branch": "ai-sprint/002"
   },
   "session_status": "closed",
   "topology_version": 2,
@@ -46,5 +49,6 @@
     3,
     5,
     7
-  ]
+  ],
+  "last_updated": "2026-12-26T05:20:02Z"
 }
