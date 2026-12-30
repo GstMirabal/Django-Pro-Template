@@ -40,5 +40,12 @@
 | # | File | Operation | Risk | Assignee | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | R5 | `CHANGELOG.md` | modify: gunicorn 27 refuses requests that 26 accepted (T2) | low | main session | ✅ `f91cdcc` |
+| R6 | `Dockerfile` | modify: Python 3.13 (T1) | low | main session | ✅ `6d5e81f` |
+| R7 | `.python-version` | modify: 3.13 (T1) | low | main session | ✅ `c70b24d` |
+| R8 | `.github/workflows/ci.yml` | modify: Python 3.13 (T1) | low | main session | ✅ `bb8b842` |
+| R9 | `docs/walkthroughs/CORE_WALKTHROUGH.md` | modify: Python 3.13 (T1) | low | main session | ✅ `cce50f6` |
+| R10 | `docs/0_SYSTEM_OVERVIEW.md` | modify: remove the Python 3.14 upgrade (T1) | low | main session | ✅ `c89fa43` |
+| R11 | `docs/roadmaps/GLOBAL_ROADMAP.md` | modify: `R-008` records T1 | low | main session | ✅ `ae21f70` |
+| R12 | `CHANGELOG.md` | modify: remove the Python 3.14 entry (T1) | low | main session | ✅ `9334a29` |
 
 **Human decision**: 2026-12-30; approval
