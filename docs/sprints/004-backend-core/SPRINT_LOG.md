@@ -26,6 +26,7 @@ Each dependency commit was exported with `git archive` and installed in its own 
 | `353395d` (U7) | exit 0 | exit 0, 30 passed | exit 0 | exit 0 | exit 0 |
 | `ad2c822` (U8) | exit 0 | exit 0, 30 passed | exit 0 | exit 0 | exit 0 |
 | `ad2c822` (U8), Python 3.14 | exit 0 | exit 0, 30 passed | exit 0 | exit 0 | exit 0 |
+| `9334a29` (after the return to 3.13) | exit 0 | exit 0, 30 passed | exit 0 | exit 0 | exit 0 |
 
 | Check | Result on 2026-12-30 |
 | :--- | :--- |
@@ -42,7 +43,7 @@ Each dependency commit was exported with `git archive` and installed in its own 
 | Gate | Round | Verdict | Class | Severity | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | QA | 1 | RECORD | testifying | S2 | At `5ce22c0`. Q1 (S2): the changelog and `R-009`, `R-010` said that two deprecations print a warning, but Python hides it by default; fixed in `5cc2bdb` and `09640ef`. Q2 (S3): the pip check of the `image` job passed when an interpreter could not run; fixed in `b278379`. Q3 (S3): Sprint 004 missing from the overview history; fixed in `44a2ca0`. |
-| Tester | 1 | REJECTED | charter | S1 | At `2172585`. T1 (S1): on Python 3.14 the error responses that gunicorn writes itself end their headers with `\r\n\n`, because `textwrap.dedent` changed; gunicorn 26 and 27 do the same, and 3.13 is correct. Open: it waits for a human decision on the Python version. T2 (S3): the changelog did not mention the stricter request parsing of gunicorn 27; fixed in `f91cdcc`. Suite: 30 passed on 3.13 and 3.14. No regression in lockout, password hashes, sessions, migrations, headers or `/health/`. |
+| Tester | 1 | REJECTED | charter | S1 | At `2172585`. T1 (S1): on Python 3.14 the error responses that gunicorn writes itself end their headers with `\r\n\n`, because `textwrap.dedent` changed; gunicorn 26 and 27 do the same, and 3.13 is correct. The human chose to return to Python 3.13 on 2026-12-30; fixed in `6d5e81f`, `c70b24d` and `bb8b842`. T2 (S3): the changelog did not mention the stricter request parsing of gunicorn 27; fixed in `f91cdcc`. Suite: 30 passed on 3.13 and 3.14. No regression in lockout, password hashes, sessions, migrations, headers or `/health/`. |
 
 ## Remediation notes
 
