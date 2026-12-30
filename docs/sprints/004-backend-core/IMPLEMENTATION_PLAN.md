@@ -202,6 +202,19 @@ V1 a V5 usan las variables de `.github/workflows/django-ci.yml` y `config.toml.e
 
 ---
 
+## Amendment 1 — 2026-12-30
+
+Tester rechazó Python 3.14 (hallazgo T1 en `SPRINT_LOG.md`): las respuestas de error que escribe gunicorn salen mal formadas. El humano decidió volver a Python 3.13.
+
+| Parte del plan | Queda así |
+| :--- | :--- |
+| D3, U9, U10 y U11 | Python `3.13` en la imagen, `.python-version` y la CI. Se mantienen las rutas de D4 y el job de D6 |
+| D7 | Sin efecto: `ci.yml` usa el valor por defecto, `3.13` |
+| Entorno local | No hay que recrear el `venv` por la versión de Python; sí hay que instalar los pins nuevos |
+| `R-008` | Registra el fallo de Python 3.14 y la comprobación previa a cualquier cambio de versión |
+
+---
+
 ## Approval — `triple_lock` lock 1
 
 | Field | Value |
