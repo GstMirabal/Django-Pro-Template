@@ -26,4 +26,13 @@
 | U17 | `docs/roadmaps/GLOBAL_ROADMAP.md` | modify: close `R-006`, `R-007`; update `R-004`; add `R-008` to `R-010` | low | main session | ✅ `dec18b7` |
 | U18 | `CHANGELOG.md` | modify: entries under `[Unreleased]` | low | main session | ✅ `cd150eb` |
 
+## Work: remediation of QA findings
+
+| # | File | Operation | Risk | Assignee | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| R1 | `.github/workflows/ci.yml` | modify: fail when an interpreter cannot run (Q2) | low | main session | ✅ `b278379` |
+| R2 | `CHANGELOG.md` | modify: the warnings are hidden by default (Q1) | low | main session | ✅ `5cc2bdb` |
+| R3 | `docs/roadmaps/GLOBAL_ROADMAP.md` | modify: the warnings are hidden by default (Q1) | low | main session | ✅ `09640ef` |
+| R4 | `docs/0_SYSTEM_OVERVIEW.md` | modify: Sprint 004 in the history (Q3) | low | main session | ✅ `44a2ca0` |
+
 **Human decision**: 2026-12-30; approval
