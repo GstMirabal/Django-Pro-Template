@@ -189,7 +189,7 @@ Before running the application, you need to set up your local environment secret
     Run the following command in your terminal:
     
     ```
-    python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
+    python -c 'import secrets; print(secrets.token_urlsafe(50))'
     
     ```
 
@@ -236,7 +236,7 @@ PROJECT_NAME='YourProjectName'
 # ==============================================================================
 
 # DJANGO_SECRET_KEY: Generate a new secret key for your local .env file.
-# Command: python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
+# Command: python -c 'import secrets; print(secrets.token_urlsafe(50))'
 DJANGO_SECRET_KEY=
 
 # BASE_DIR: Optional override for the project's root path.
