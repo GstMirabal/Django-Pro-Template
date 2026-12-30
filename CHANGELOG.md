@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Fixed
 - **`REDIS_URL` works without an extra step** (`353395d`). `requirements.txt` now includes `redis` 8.2.1; every cache call failed without it. A test fails if the package is missing. #004
 - The `Dockerfile` installs only from `requirements.txt` (`30b7cdd`). It repeated the gunicorn and whitenoise pins, so updating one of them in a single file stopped the build. #004
