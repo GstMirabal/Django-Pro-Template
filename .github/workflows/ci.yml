@@ -73,6 +73,8 @@ jobs:
           AUTH_USER_MODEL = 'users.User'
           MASTER_KEY = Fernet.generate_key().decode()
           ENCRYPTION_PEPPER = secrets.token_hex(32)
+          # Required since Django-Users-App 3.0.0: failed logins count per account.
+          AXES_USERNAME_CALLABLE = 'users.lockout.account_name'
 
           # Deliberately NOT declaring DEFAULT_THROTTLE_RATES['sensitive']. The
           # app must supply its own rate; when it did not, every throttled
