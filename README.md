@@ -19,7 +19,7 @@
 <h3 align="center">Django Pro Template</h3>
 
 <p align="center">
-
+A Django starting point with the production decisions already made, tested and documented.
 <br />
 <br />
 <a href="https://github.com/GstMirabal/Django-Pro-Template"><strong>Explore the docs »</strong></a>
@@ -74,7 +74,18 @@
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 
-A production-ready Django project template with a professional, secure, and scalable architecture.
+`startproject` gives you a project that runs. This template gives you one you can deploy: configuration, security, logging, health checks, CI and a container image are in place before you write your first model.
+
+| | `startproject` | Django Pro Template |
+| :--- | :--- | :--- |
+| **Secrets** | Secret key written into `settings.py` | Read from the environment; startup fails if a required value is missing |
+| **Database** | SQLite | PostgreSQL through Docker Compose |
+| **Production security** | Yours to configure | HSTS, CSP and secure cookies apply whenever `DEBUG` is false |
+| **Login protection** | None | Lockout per username and IP pair, through `django-axes` |
+| **Observability** | Default console logging | Rotating text and JSON logs, plus `GET /health/` for the database and cache |
+| **Delivery** | None | Multi-stage, non-root Docker image, and CI that runs `check --deploy` with `DEBUG=false` |
+
+The reasoning behind the main choices is recorded in [`docs/decisions/`](docs/decisions/). CI also installs [Django-Users-App](https://github.com/GstMirabal/Django-Users-App) into the template and runs both test suites together.
 
 ### Built With
 
@@ -642,7 +653,7 @@ Distributed under the MIT License. See `LICENSE.txt` for more information.
 Gustavo Mirabal Suarez 
 gst.mirabal@gmail.com
 
-- LinkedIn: [@Gustavo-Mirabal](https://www.linkedin.com/in/gustavo-adolfo-mirabal-suarez-ab2738127)
+- LinkedIn: [@Gustavo-Mirabal](https://www.linkedin.com/in/gstmirabal/)
 - GitHub: [@GstMirabal](https://github.com/GstMirabal)
 - Twitter: [@GstMirabal](https://x.com/gst_mirabal)
 

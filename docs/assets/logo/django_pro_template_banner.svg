@@ -37,6 +37,6 @@
 
   <circle cx="1092" cy="150" r="46" fill="none" stroke="#a68a5b" stroke-opacity="0.75" stroke-width="1.2"/>
   <circle cx="1092" cy="150" r="39" fill="none" stroke="#a68a5b" stroke-opacity="0.35" stroke-width="0.8"/>
-  <text x="1092" y="160" text-anchor="middle" font-family="Georgia,'Times New Roman',Times,serif" font-size="30" fill="#a68a5b" letter-spacing="1">5.2</text>
+  <text x="1092" y="160" text-anchor="middle" font-family="Georgia,'Times New Roman',Times,serif" font-size="30" fill="#a68a5b" letter-spacing="1">6.0</text>
   <text x="1092" y="222" text-anchor="middle" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="10" fill="#9a9484" letter-spacing="3.5">MIT LICENSED</text>
 </svg>
