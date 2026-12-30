@@ -38,7 +38,11 @@ Each dependency commit was exported with `git archive` and installed in its own 
 | `check_remediation_chain.py --range 55a4277..HEAD` | exit 0, 0 chains |
 | V6 `git grep -n "docs/DEPLOYMENT.md" -- docker-compose.yml docker-entrypoint.sh` | exit 1, no output |
 | V7 `docs_freshness_check.py . 4` | exit 0 |
-| V8 and V9 | not measured yet: they need the pull request and Docker |
+| V8 CI of pull request 40 at `df79c96` | `success` in every job, including `Production image builds` and the `Django-Users-App` integration; `Lint and tests (app)` is `skipped` |
+| V9, run by the human in an isolated Compose project | HTTP 200, `{"database": "OK", "cache": "OK", "system": "HEALTHY"}`; the cache is `RedisCache` and a set/get round trip returned `ok`. Python 3.13.18, Django 6.1.4, gunicorn 27.0.1, PostgreSQL 15.10 |
+| OSV query for the 32 pins of both requirements files, repeated at close | 0 advisories |
+
+V9 took two attempts. In the first one another program held port 6379, and the backend container could not resolve the host name `db`, so it restarted in a loop. Port 8000 answered 200, but that answer came from another project on the same machine. The second attempt used its own container names, network and volume, published no port and sent the request from inside the backend container. V9 expected the word `UP`; the endpoint reports `OK`.
 
 ## Gate findings
 
@@ -56,3 +60,39 @@ Each dependency commit was exported with `git archive` and installed in its own 
 | Tester | 1 | `gunicorn.util.write_error` over a `socketpair`, Python 3.13.13, gunicorn 26.0.0 | 0 |
 | Tester | 1 | The same, Python 3.13.13, gunicorn 27.0.1 | 0 |
 | Tester | 1 | The same, Python 3.14.5, gunicorn 27.0.1 | 1 |
+
+## Abort criteria
+
+| Criterion | Command | Exit | Observation |
+| :--- | :--- | :--- | :--- |
+| 1 | `pytest -q` | 0 | Not triggered: V1 to V5 gave the expected results after each unit from U2 to U8 |
+| 2 | `pytest -q` | 0 | Not triggered: `AxesLockoutTest` passed after U4, and the CI test job is `success` |
+| 3 | `docker exec -i s004_backend python -` | 0 | Not triggered: neither the `image` job nor V9 ran on Python 3.14. Finding T1 had already reverted U9, U10 and the 3.14 part of U11 |
+| 4 | `curl -fsS https://api.osv.dev/v1/query` | 0 | Not triggered: no advisory on any pinned version, repeated at close |
+
+## Plan results
+
+| Section | Row | Check | Result |
+| :--- | :--- | :--- | :--- |
+| Tests | 1 | Redis client test | Fixed: exit 1 at `54546da`, exit 0 at `353395d` |
+| Tests | 2 | Image installation with gunicorn 27.0.1 | Fixed: the image builds in CI and on the human's machine |
+| Tests | 3 | `pytest -q`, including `AxesLockoutTest` | exit 0, 30 passed |
+| Verification | 1 | V1 `ruff check .` | exit 0 |
+| Verification | 2 | V2 `pytest -q` | exit 0, 30 passed |
+| Verification | 3 | V3 `manage.py check` | exit 0 |
+| Verification | 4 | V4 `manage.py check --deploy` | exit 0 |
+| Verification | 5 | V5 `makemigrations --check` | exit 0 |
+| Verification | 6 | V6 `git grep` for the old guide path | exit 1, no output |
+| Verification | 7 | V7 `docs_freshness_check.py . 4` | exit 0 |
+| Verification | 8 | V8 pull request CI | `success` at `df79c96` |
+| Verification | 9 | V9 image with PostgreSQL and Redis | HTTP 200, database and cache `OK` |
+
+## 🏁 Sprint Progression
+
+- [x] **Phases 1 to 7**: see `PHASE_REGISTER.md`.
+- [ ] **Phase 8 (Sprint Closeout)**
+    - `[x]` `host_term_scan`: exit 0, `ok`.
+    - `[x]` `check_readme_counts.py`, `submodule_purity.py`, `submodule_purity.py --ignored`, `branch_sovereignty.py audit`, `upstream_outbox.py aged` and `session_probe.py --force-platform`: exit 0. `aged` lists `H-GRAPH-1` and `H-GRAPH-2`.
+    - `[x]` `unit_cost.py`: exit 0; 508453 fresh tokens.
+    - `[x]` `NOTICE.md`: not applicable. The sprint did not invalidate `CONTRIBUTING.md`, `SECURITY.md` or `CODE_OF_CONDUCT.md`.
+    - `[ ]` `check_graph_usage.py --current-sprint`: **exit 2**, `guard: registered`, which stops the close. Line: `6ee061d8-efd7-488f-83e3-3452b0d735d5.jsonl Bash 2026-12-30T07:37:15.010Z`. The graph-first hook blocked that search, so it never ran: the tool result is the hook error. This is the known defect `H-GRAPH-3`. The human has not yet decided on an exception.
