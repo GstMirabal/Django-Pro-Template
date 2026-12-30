@@ -63,6 +63,54 @@
       "channel": "A",
       "recurs": null,
       "status": "drafted"
+    },
+    {
+      "id": "H-MCP-1",
+      "title": "requirements-core.txt omits the mcp package that the registered graphify server needs",
+      "defect": "claude/mcp.json registers the graphify MCP server and install.py merges it into every host, but requirements-core.txt pins graphifyy without its mcp extra. An environment built only from that file cannot start the server: the process exits 1 and the harness shows 'Connection closed', which does not name the cause. mcp is pinned only in requirements-skillopt.txt, the optional set that a host installs on demand. The boot reports nothing about it.",
+      "evidence": {
+        "command": "probe/bin/pip install -q --require-hashes -r .agents/requirements-core.txt; echo \"install=$?\"; printf '' | probe/bin/python -I -m graphify.serve graphify-out/graph.json; echo \"rc=$?\"",
+        "output": "install=0\nImportError: mcp not installed. Run: pip install \"graphifyy[mcp]\"\nrc=1"
+      },
+      "nucleus_artifact": "requirements-core.txt",
+      "proposed_change": "Pin graphifyy[mcp] and the hashed closure of the extra in requirements-core.txt; mcp 2.3.0, already pinned in requirements-skillopt.txt, starts the server with graphifyy 0.9.121. Add a test that builds an environment from requirements-core.txt alone and requires an answer to the MCP initialize request, and make the boot report a registered stdio server that cannot start.",
+      "pin": "v4.44.0",
+      "genericized": true,
+      "channel": "A",
+      "recurs": null,
+      "status": "drafted"
+    },
+    {
+      "id": "H-REPRO-1",
+      "title": "check_fix_reproduces.py skips a fix whose only source change is requirements.txt",
+      "defect": "A fix( commit that adds a missing package to requirements.txt, with a paired test that fails without it, is not judged. _repro_grammar.py lists .txt in NON_SOURCE_SUFFIXES as documentation, so the commit does not count as touching source. The script prints 0 fix( commits and exits 0, which reads as a pass although nothing was reproduced.",
+      "evidence": {
+        "command": "python3 .agents/scripts/check_fix_reproduces.py --range <sha>~1..<sha>; echo \"rc=$?\"  # <sha>: a fix( commit that changes only requirements.txt and its test",
+        "output": "0 fix( commits in range, 0 violation(s)\nrc=0"
+      },
+      "nucleus_artifact": "scripts/_repro_grammar.py",
+      "proposed_change": "Count dependency manifests such as requirements*.txt as source, and print how many fix( commits the range holds that were skipped and why. The judge must also install the manifest of each side, because the test depends on the installed packages.",
+      "pin": "v4.44.0",
+      "genericized": false,
+      "channel": "A",
+      "recurs": null,
+      "status": "drafted"
+    },
+    {
+      "id": "H-GHMCP-1",
+      "title": "The registered GitHub MCP server may not complete its sign-in through /mcp",
+      "defect": "claude/mcp.json registers https://api.githubcopilot.com/mcp/ with the description 'OAuth via /mcp' and no client id. In a host session the server stayed in the needs-authentication state. GitHub's OAuth metadata publishes no registration_endpoint, so a client cannot register itself dynamically. That is the probable cause; the exact client error was not captured.",
+      "evidence": {
+        "command": "curl -fsS https://github.com/.well-known/oauth-authorization-server/login/oauth | python3 -c \"import json,sys; print('registration_endpoint' in json.load(sys.stdin))\"",
+        "output": "False"
+      },
+      "nucleus_artifact": "claude/mcp.json",
+      "proposed_change": "Confirm the cause with a real sign-in. If it holds, stop describing /mcp as the sign-in route, point to docs/guides/GITHUB_ACCESS_GUIDE.md in the description, and make the boot report a GitHub server without working credentials.",
+      "pin": "v4.44.0",
+      "genericized": false,
+      "channel": "A",
+      "recurs": null,
+      "status": "drafted"
     }
   ]
 }

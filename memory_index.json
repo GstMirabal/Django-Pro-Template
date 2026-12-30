@@ -1,6 +1,6 @@
 {
-  "last_update": "2026-12-26",
-  "sprint_id": "003",
+  "last_update": "2026-12-30",
+  "sprint_id": "004",
   "_schema": "Entries are summary-only Knowledge Items. The 'file' field is omitted once the raw log has been purged (agents.md §4 definitive_amnesia) — the 1-line summary IS the retained knowledge.",
   "items": [
     {
@@ -27,6 +27,16 @@
     {
       "id": "F-20261226-AD01",
       "summary": "Counting results of the public GitHub advisories API with `grep -c` prints 0 when the request quota is exhausted, which looks like a clean result, so query OSV with `curl -f` instead.",
+      "routing_class": "host"
+    },
+    {
+      "id": "F-20261230-PY01",
+      "summary": "On Python 3.14 the error responses that gunicorn 26 and 27 write themselves end their headers with a malformed line break, so the project stays on Python 3.13 until the check recorded in roadmap item R-008 passes.",
+      "routing_class": "host"
+    },
+    {
+      "id": "F-20261230-DK01",
+      "summary": "Test the Docker image in a separate Compose project with its own names, network and volume and no published ports, and send the request from inside the container, because another local project can answer on port 8000 and look like a pass.",
       "routing_class": "host"
     }
   ]

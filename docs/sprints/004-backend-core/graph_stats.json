@@ -1,0 +1,9 @@
+{
+  "nodes": 14375,
+  "edges": 24183,
+  "communities": 1034,
+  "source": "graphify-out/graph.json",
+  "sprint": 4,
+  "built_at_commit": "df79c96",
+  "note": "Host graph from graph_update.py. It includes the .agents submodule."
+}

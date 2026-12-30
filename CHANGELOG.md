@@ -8,6 +8,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+### Fixed
+- **`REDIS_URL` works without an extra step** (`353395d`). `requirements.txt` now includes `redis` 8.2.1; every cache call failed without it. A test fails if the package is missing. #004
+- The `Dockerfile` installs only from `requirements.txt` (`30b7cdd`). It repeated the gunicorn and whitenoise pins, so updating one of them in a single file stopped the build. #004
+- Removing pip from the image no longer depends on the Python version (`fdaa2f2`). #004
+
+### Changed
+- **Django 6.0.11 → 6.1.4** (`3106a2b`). It requires PostgreSQL 15 or later: upgrade the database first if your project runs 14. The `EMAIL_*` settings still work but are deprecated. Python hides that warning by default; run `python -W default manage.py check` to see it. #004
+- django-axes 8.3.1 → 9.1.1 (`4a484fc`), gunicorn 26.0.0 → 27.0.1 (`64a6201`) and argon2-cffi-bindings 25.1.0 → 26.2.0 (`54546da`). gunicorn 27 answers `400` to requests that 26 accepted, such as a URL with unencoded non-ASCII characters or a repeated `Host` header. #004
+- Ten minor and patch updates, and a pin for typing_extensions (`c4b7f00`). Development only: pytest 9.1.1 → 9.2.0 (`ad2c822`). #004
+- CI builds the production image, imports its runtime dependencies and confirms that it holds no pip (`e221fec`, `b278379`). #004
+- `docs/guides/CORE_DEPLOYMENT_GUIDE.md` states the PostgreSQL requirement and the Redis setup (`ef897c9`). Comments in `docker-compose.yml` and `docker-entrypoint.sh` name that guide (`2bc0dc2`, `091f42b`). #004
+
 ## [0.3.0] - 2026-12-30
 
 ### Fixed
