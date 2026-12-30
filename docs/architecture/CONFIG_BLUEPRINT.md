@@ -55,7 +55,7 @@ Configuration resolves in a fixed order, ending in a hard failure:
    against `os.environ`.
 3. A missing required secret raises at import. The process does not start with
    a placeholder in place of a key. `DJANGO_SECRET_KEY` must also load exactly as
-   written and hold at least 32 characters; `_require_secret_key` rejects
+   the process receives it and hold at least 32 characters; `_require_secret_key` rejects
    anything else.
 
 Booleans go through `_parse_strict_bool`, which accepts only a documented set of
@@ -90,7 +90,7 @@ that silently parsed as truthy would disable the whole of section 3.
 | Every entrypoint boots with the same configuration. | `manage.py`, `wsgi`, `asgi` and `gunicorn` each start with `DEBUG=false` and a real `config.toml`. |
 | Production hardening is reachable. | `manage.py check --deploy --fail-level WARNING` under `DEBUG=false` reports nothing. |
 | A missing secret stops the process. | Unsetting a required key and importing settings raises. |
-| The signing key loads exactly as written or the process stops. | `SecretKeyLoadingTest` boots the settings in a child process with altered, empty, short and generated keys, from the environment and from `config.toml`. |
+| The signing key loads exactly as the process receives it or the process stops. | `SecretKeyLoadingTest` boots the settings in a child process with altered, empty, short and generated keys, from the environment, `.env` and `config.toml`. |
 | Application loggers reach a handler. | Resolving handlers for `apps.*` at runtime returns a non-empty list. |
 
 ---

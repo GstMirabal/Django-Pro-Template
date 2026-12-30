@@ -45,6 +45,21 @@ BASE_DIR: Path = Path(env_base_dir) if env_base_dir else default_base_dir
 config_path = BASE_DIR / 'config.toml'
 env_path = BASE_DIR / '.env'
 
+
+def _strip_quote_pair(text: str) -> str:
+    """Remove the quotes that enclose a `.env` value, and no other quote.
+
+    Args:
+        text (str): The value as written after the `=`.
+
+    Returns:
+        str: The value without one matching outer pair of quotes.
+    """
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in '"\'':
+        return text[1:-1]
+    return text
+
+
 # `.env` is loaded here, not in manage.py. envtoml interpolates `$VAR`
 # placeholders out of os.environ while reading config.toml, so whatever
 # populates the environment has to run before that read — and it has to run for
@@ -62,9 +77,7 @@ if env_path.exists():
             if not line or line.startswith('#') or '=' not in line:
                 continue
             key, value = line.split('=', 1)
-            os.environ.setdefault(
-                key.strip(), value.strip().strip('"').strip("'")
-            )
+            os.environ.setdefault(key.strip(), _strip_quote_pair(value.strip()))
 
 try:
     with config_path.open('rb') as f:
@@ -132,21 +145,22 @@ _SECRET_KEY_MIN_LENGTH = 32
 
 
 def _written_secret_key() -> Any:  # noqa: ANN401
-    """Return the signing key as the operator wrote it, before `envtoml`.
+    """Return the signing key as this process received it, before `envtoml`.
 
     Returns:
-        Any: The environment variable's value when `config.toml` holds only a
-            reference to one (`$NAME` or `${NAME}`), else the raw entry itself.
+        Any: The raw `config.toml` entry, or the value it refers to when it is
+            only a reference (`$NAME`, `${NAME}` or `${NAME:-default}`).
     """
     with config_path.open('rb') as config_file:
         raw = tomllib.load(config_file).get('django_settings', {})
     written = raw.get('DJANGO_SECRET_KEY')
     reference = re.fullmatch(
-        r'\$(?:([A-Z_][A-Z0-9_]*)|\{([A-Z_][A-Z0-9_]*)\})', str(written)
+        r'\$(?:([A-Z_][A-Z0-9_]*)|\{([A-Z_][A-Z0-9_]*)(?::-([^}]*))?\})',
+        str(written),
     )
     if reference is None:
         return written
-    return os.environ.get(reference[1] or reference[2])
+    return os.environ.get(reference[1] or reference[2]) or reference[3]
 
 
 def _require_secret_key(value: Any, written: Any) -> str:  # noqa: ANN401
@@ -158,7 +172,7 @@ def _require_secret_key(value: Any, written: Any) -> str:  # noqa: ANN401
 
     Args:
         value (Any): The value `envtoml` loaded.
-        written (Any): The value the operator wrote.
+        written (Any): The value before `envtoml` processed it.
 
     Returns:
         str: The key, unchanged.
