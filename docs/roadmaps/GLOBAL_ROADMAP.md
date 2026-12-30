@@ -42,7 +42,7 @@ Backlog derived from `docs/audits/AUDIT_001_BACKEND.md`. Items added later name 
 | :--- | :--- | :--- |
 | R-003 | C4 Level 3 stays advisory while `backend/apps/` holds a single container. It becomes required as soon as a second app is installed. | Informational |
 | R-004 | sqlparse 0.6.1 is the final release of that package: its maintainer announced that no further versions, security fixes included, are planned. Django requires sqlparse, so a replacement depends on Django. Check each Django release for a change to this dependency. Checked on 2026-12-30: Django 6.1.4 requires `sqlparse>=0.5.0`. | Medium |
-| R-008 | The image and this repository's CI run Python 3.14. Django 6.1.4 supports 3.15; the template has not been tested on it. | Low |
+| R-008 | The image and CI stay on Python 3.13. On 3.14 the error responses that gunicorn writes itself are malformed: their headers end with `\r\n\n`, because `textwrap.dedent` changed, and Node rejects them. gunicorn 27.0.1 has no fix. Before accepting a Dependabot update of the image, call `gunicorn.util.write_error` on the new Python version and check that the headers end with `\r\n\r\n`; CI does not check it. | Medium |
 | R-009 | Django 6.1 deprecates the `EMAIL_*` settings in favor of `MAILERS`. They work until the release that removes them: the warning asks to migrate before Django 2028, and Python hides it unless it runs with `-W default`. The change affects the configuration of every derived project. | Medium |
 | R-010 | `LOGGING` in `settings.py` uses `pythonjsonlogger.jsonlogger`, which python-json-logger deprecates in favor of `pythonjsonlogger.json`. It works, and Python hides the warning unless it runs with `-W default`. | Low |
 
