@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 ### Fixed
 - **A `DJANGO_SECRET_KEY` that loads altered stops the boot** (`f95c099`, `21560af`, `6a03b3b`). Some values reached Django altered. If a deployment stops with this error after upgrading, generate a new key; existing sessions and signed links stop being valid. A key wrapped in quotes in the environment also stops, which `docker run --env-file` can cause. Docker Compose can alter a key that contains `$` before the process starts, and the app cannot detect it: replace such a key. Record: `docs/hotfixes/H-003-Backend.md`. #H003
 - `backend/utils/generate_secrets.py`, the README, `.env.example` and the CI workflows generate only keys that load unchanged (`c95e2d8`, `042a05b`, `b48f2be`, `cbfb4db`). #H003
