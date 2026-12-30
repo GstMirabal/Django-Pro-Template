@@ -15,7 +15,9 @@ ENV PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt gunicorn==26.0.0 whitenoise==6.12.0 \
+# requirements.txt is the only source of versions. A pin repeated here conflicts
+# with it as soon as one of the two changes, and the build stops.
+RUN pip install --no-cache-dir -r requirements.txt \
     # Bytecode caches generated during install and pip itself are pure
     # build-time weight: Python recompiles what it needs at runtime, and
     # this image never runs `pip install` again after this stage.
