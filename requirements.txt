@@ -21,6 +21,7 @@ psycopg2-binary==2.9.13
 pwned-passwords-django==5.2.0
 pycparser==3.12
 python-json-logger==4.2.0
+redis==8.2.1
 sniffio==1.3.1
 sqlparse==0.6.1
 toml==0.10.2

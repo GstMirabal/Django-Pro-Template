@@ -23,6 +23,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from apps.core.checks import check_admin_forms_are_constructible
 from django.contrib.auth import get_user_model
 from django.conf import settings
+from django.core.cache.backends.redis import RedisCache
 from django.core.exceptions import ImproperlyConfigured
 
 from config.settings import _parse_strict_bool
@@ -424,6 +425,18 @@ class LocalAppsHaveMigrationsTest(SimpleTestCase):
 
         self.assertTrue(local_apps, 'no installed app found under backend/apps/')
         self.assertEqual(missing, [])
+
+
+class RedisClientInstalledTest(SimpleTestCase):
+    """`REDIS_URL` selects `RedisCache`, which needs the `redis` package."""
+
+    def test_redis_client_can_be_created(self) -> None:
+        """Django imports `redis` when it creates the client, not at startup.
+
+        Creating the client opens no connection, so no server is needed.
+        """
+        cache = RedisCache('redis://localhost:6379/0', {})
+        self.assertIsNotNone(cache._cache)
 
 
 class SecretKeyLoadingTest(SimpleTestCase):
