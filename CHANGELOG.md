@@ -15,7 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ### Changed
 - **Django 6.0.11 → 6.1.4** (`3106a2b`). It requires PostgreSQL 15 or later: upgrade the database first if your project runs 14. The `EMAIL_*` settings still work but are deprecated. Python hides that warning by default; run `python -W default manage.py check` to see it. #004
-- django-axes 8.3.1 → 9.1.1 (`4a484fc`), gunicorn 26.0.0 → 27.0.1 (`64a6201`) and argon2-cffi-bindings 25.1.0 → 26.2.0 (`54546da`). #004
+- django-axes 8.3.1 → 9.1.1 (`4a484fc`), gunicorn 26.0.0 → 27.0.1 (`64a6201`) and argon2-cffi-bindings 25.1.0 → 26.2.0 (`54546da`). gunicorn 27 answers `400` to requests that 26 accepted, such as a URL with unencoded non-ASCII characters or a repeated `Host` header. #004
 - Ten minor and patch updates, and a pin for typing_extensions (`c4b7f00`). Development only: pytest 9.1.1 → 9.2.0 (`ad2c822`). #004
 - The image, `.python-version` and this repository's CI use Python 3.14 (`fdaa2f2`, `f27fd71`, `e221fec`). The reusable workflow keeps 3.13 as its default. #004
 - CI builds the production image, imports its runtime dependencies and confirms that it holds no pip (`e221fec`, `b278379`). #004
