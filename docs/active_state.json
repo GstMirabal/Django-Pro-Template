@@ -50,14 +50,13 @@
     5,
     7
   ],
-  "last_updated": "2026-12-26T09:28:31Z",
-  "session_id": "a9fba759-6018-4b59-911f-679b04368834",
+  "last_updated": "2026-12-30T05:53:00Z",
+  "session_id": "94bebd0e-ddbe-4c47-b4a6-b854ac385d0e",
   "session_tool": "claude-code",
   "delegation_mode": "native",
-  "status": "CLOSED_SUCCESSFULLY",
-  "start_time": "2026-12-26T08:08:59Z",
-  "session_count": 2,
+  "status": "IN_PROGRESS",
+  "start_time": "2026-12-30T05:53:00Z",
+  "session_count": 3,
   "resume_pointer": {},
-  "last_close_commit": "53f2451d3c138e3f4dcd08ca82763c19ce92ee7b",
-  "end_time": "2026-12-26T09:28:26Z"
+  "last_close_commit": "7d0087ed8db62852c0b2e0edaad30d5d9ca25500"
 }

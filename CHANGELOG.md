@@ -8,6 +8,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+### Fixed
+- **A `DJANGO_SECRET_KEY` that loads altered stops the boot** (`f95c099`, `21560af`, `6a03b3b`). Some values reached Django altered. If a deployment stops with this error after upgrading, generate a new key; existing sessions and signed links stop being valid. A key wrapped in quotes in the environment also stops, which `docker run --env-file` can cause. Docker Compose can alter a key that contains `$` before the process starts, and the app cannot detect it: replace such a key. Record: `docs/hotfixes/H-003-Backend.md`. #H003
+- `backend/utils/generate_secrets.py`, the README, `.env.example` and the CI workflows generate only keys that load unchanged (`c95e2d8`, `042a05b`, `b48f2be`, `cbfb4db`). #H003
+- The `.env` loader removes only a matching pair of outer quotes; it also removed unpaired ones, for every variable (`6a03b3b`). A key or password with an unpaired outer quote therefore changes without an error; remove the quote if it is not part of the value. #H003
+
+### Changed
+- A `DJANGO_SECRET_KEY` shorter than 32 characters is rejected at startup (`f95c099`). #H003
+- The README and `docs/guides/CORE_DEPLOYMENT_GUIDE.md` explain both startup errors and the Docker Compose case (`d8e1de8`, `94a99db`). #H003
+- Two upstream findings are signed as genericized in `docs/audits/UPSTREAM_OUTBOX.json` (`6584936`). #H003
+
 ## [0.2.1] - 2026-12-26
 
 ### Fixed

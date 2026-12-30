@@ -43,7 +43,7 @@
       "nucleus_artifact": "scripts/check_graph_usage.py",
       "proposed_change": "Skip a text search whose tool_result is an error from the graph-first hook, and add a test with a blocked search followed by a graph query.",
       "pin": "v4.44.0",
-      "genericized": false,
+      "genericized": true,
       "channel": "A",
       "recurs": null,
       "status": "drafted"
@@ -54,12 +54,12 @@
       "defect": "session_state.py open-sprint writes id, status, layer, app, path and branch, and preserves the other current_sprint keys. A slug key written by an earlier version therefore keeps naming an old sprint, and the rules prohibit editing current_sprint by hand, so a host cannot correct it.",
       "evidence": {
         "command": "python3 .agents/scripts/session_state.py open-sprint --id 3; python3 -c \"import json; s=json.load(open('docs/active_state.json'))['current_sprint']; print(s['id'], s['slug'])\"",
-        "output": "Sprint 3 opened.\n3 001-backend-reference-scaffold"
+        "output": "Sprint 3 opened.\n3 <old-slug>"
       },
       "nucleus_artifact": "scripts/session_state.py",
       "proposed_change": "Drop a stale slug in open-sprint, as it already drops a stale name, or derive it from path.",
       "pin": "v4.44.0",
-      "genericized": false,
+      "genericized": true,
       "channel": "A",
       "recurs": null,
       "status": "drafted"

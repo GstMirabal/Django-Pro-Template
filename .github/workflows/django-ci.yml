@@ -101,7 +101,7 @@ jobs:
         env:
           POSTGRES_DB: ci_db
           POSTGRES_USER: ci_user
-          POSTGRES_PASSWORD: ci_password
+          POSTGRES_PASSWORD: ci_password  # secret-scan: allow throwaway CI database
         ports:
           - 5432:5432
         options: >-
@@ -121,7 +121,7 @@ jobs:
       PROJECT_NAME: ${{ inputs.project-name }}
       POSTGRES_DB: ci_db
       POSTGRES_USER: ci_user
-      POSTGRES_PASSWORD: ci_password
+      POSTGRES_PASSWORD: ci_password  # secret-scan: allow throwaway CI database
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
       PROJECT_LOGS_DIR: "logs"
@@ -144,7 +144,7 @@ jobs:
 
       - name: Generate a throwaway DJANGO_SECRET_KEY for this run
         run: |
-          echo "DJANGO_SECRET_KEY=$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')" >> "$GITHUB_ENV"
+          echo "DJANGO_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
 
       - name: Generate config.toml
         run: cp config.toml.example config.toml
@@ -189,7 +189,7 @@ jobs:
       PROJECT_NAME: ${{ inputs.project-name }}
       POSTGRES_DB: ci_db
       POSTGRES_USER: ci_user
-      POSTGRES_PASSWORD: ci_password
+      POSTGRES_PASSWORD: ci_password  # secret-scan: allow throwaway CI database
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
       PROJECT_LOGS_DIR: "logs"
@@ -197,7 +197,7 @@ jobs:
       EMAIL_PORT: "587"
       EMAIL_USE_TLS: "true"
       EMAIL_HOST_USER: "ci@example.com"
-      EMAIL_HOST_PASSWORD: "ci-only-not-a-real-secret"
+      EMAIL_HOST_PASSWORD: "ci-only-not-a-real-secret"  # secret-scan: allow placeholder, no mail is sent
 
     steps:
       - uses: actions/checkout@v7
@@ -213,7 +213,7 @@ jobs:
 
       - name: Generate a throwaway DJANGO_SECRET_KEY for this run
         run: |
-          echo "DJANGO_SECRET_KEY=$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')" >> "$GITHUB_ENV"
+          echo "DJANGO_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
 
       - name: Generate config.toml
         run: cp config.toml.example config.toml

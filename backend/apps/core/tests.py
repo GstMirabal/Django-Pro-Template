@@ -7,6 +7,11 @@ configuration is correct and robust.
 """
 
 import logging
+import os
+import re
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -21,6 +26,7 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 from config.settings import _parse_strict_bool
+from utils.generate_secrets import django_secret_key
 
 User = get_user_model()
 
@@ -418,3 +424,167 @@ class LocalAppsHaveMigrationsTest(SimpleTestCase):
 
         self.assertTrue(local_apps, 'no installed app found under backend/apps/')
         self.assertEqual(missing, [])
+
+
+class SecretKeyLoadingTest(SimpleTestCase):
+    """`DJANGO_SECRET_KEY` loads as the process receives it, or the boot stops.
+
+    Each case imports the settings in a child process, because the key is read
+    once, at import time.
+    """
+
+    ALTERED = 'did not load exactly as written'
+
+    def _boot(
+        self,
+        secret_key: str,
+        *,
+        entry: str = 'DJANGO_SECRET_KEY = "$DJANGO_SECRET_KEY"',
+        table: str = 'django_settings',
+        env: dict[str, str] | None = None,
+        env_file: str | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        """Import the settings in a child process with the given key.
+
+        Args:
+            secret_key (str): The key that `SECRET_KEY` must equal.
+            entry (str): Line that declares the key in `config.toml`.
+            table (str): Name given to the `[django_settings]` table.
+            env (dict[str, str] | None): Variables to set. Defaults to
+                `DJANGO_SECRET_KEY` holding `secret_key`.
+            env_file (str | None): Content of the `.env` file, if any.
+
+        Returns:
+            subprocess.CompletedProcess[str]: The finished child process, which
+                fails unless `SECRET_KEY` equals `secret_key`.
+        """
+        code = (
+            'import os; from config import settings; '
+            'assert settings.SECRET_KEY == os.environ["EXPECTED_KEY"]'
+        )
+        config = (settings.BASE_DIR / 'config.toml').read_text(encoding='utf-8')
+        config = re.sub(r'(?m)^DJANGO_SECRET_KEY = .*$', lambda _: entry, config)
+        config = config.replace('[django_settings]', f'[{table}]')
+        inherited = {k: v for k, v in os.environ.items() if k != 'DJANGO_SECRET_KEY'}
+        variables = {'DJANGO_SECRET_KEY': secret_key} if env is None else env
+        with tempfile.TemporaryDirectory() as base_dir:
+            (Path(base_dir) / 'config.toml').write_text(config, encoding='utf-8')
+            if env_file is not None:
+                (Path(base_dir) / '.env').write_text(env_file, encoding='utf-8')
+            return subprocess.run(
+                [sys.executable, '-c', code],
+                cwd=Path(__file__).resolve().parents[2],
+                env={
+                    **inherited,
+                    **variables,
+                    'BASE_DIR': base_dir,
+                    'EXPECTED_KEY': secret_key,
+                },
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+    def _assert_refused(
+        self, result: subprocess.CompletedProcess[str], reason: str, hidden: str
+    ) -> None:
+        """Assert the boot stopped for `reason` without printing the key.
+
+        Args:
+            result (subprocess.CompletedProcess[str]): The finished process.
+            reason (str): Text the error must contain.
+            hidden (str): Part of the key that must not be printed.
+        """
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('ImproperlyConfigured', result.stderr)
+        self.assertIn(reason, result.stderr)
+        self.assertNotIn(hidden, result.stderr)
+
+    def test_rejects_an_environment_key_that_loads_altered(self) -> None:
+        """A key that changes type or loses characters must stop the boot."""
+        tail = 'x' * 48
+        for secret_key in (
+            f'7#{tail}', f'0#{tail}', f'1.5#{tail}', f'true#{tail}',
+            f'[]#{tail}', f'"{tail}"', f"'{tail}'#y",
+        ):
+            with self.subTest(secret_key=secret_key):
+                self._assert_refused(self._boot(secret_key), self.ALTERED, tail)
+
+    def test_rejects_a_literal_key_that_loads_altered(self) -> None:
+        """A literal that is substituted, or is not text, must stop the boot."""
+        tail = 'x' * 48
+        number = '7' * 48
+        for literal, hidden in (
+            (f'"{tail}$ABC"', tail), (f'"{tail}$$y"', tail), (number, number),
+        ):
+            with self.subTest(literal=literal):
+                result = self._boot(tail, entry=f'DJANGO_SECRET_KEY = {literal}')
+                self._assert_refused(result, self.ALTERED, hidden)
+
+    def test_rejects_an_empty_or_undeclared_key(self) -> None:
+        """No value, no entry and no table must all say the key is missing."""
+        for case, options in {
+            'empty': {'env': {'DJANGO_SECRET_KEY': ''}},
+            'unset': {'env': {}},
+            'no entry': {'entry': ''},
+            'no table': {'table': 'other'},
+        }.items():
+            with self.subTest(case=case):
+                result = self._boot('k' * 48, **options)
+                self._assert_refused(result, 'missing or empty', 'k' * 48)
+
+    def test_minimum_length_is_32_characters(self) -> None:
+        """31 characters stop the boot and 32 do not."""
+        self._assert_refused(
+            self._boot('k' * 31), 'shorter than 32 characters', 'k' * 31
+        )
+        result = self._boot('k' * 32)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_accepts_every_way_to_declare_a_key(self) -> None:
+        """A literal and each reference form `envtoml` supports must load."""
+        key = django_secret_key()
+        for value, env in (
+            (key, {}),
+            ('$DJANGO_SECRET_KEY', None),
+            ('${DJANGO_SECRET_KEY}', None),
+            ('${DJANGO_SECRET_KEY:-unused}', None),
+            (f'${{DJANGO_SECRET_KEY:-{key}}}', {}),
+            (f'${{DJANGO_SECRET_KEY:-{key}}}', {'DJANGO_SECRET_KEY': ''}),
+            ('$OTHER_KEY', {'OTHER_KEY': key}),
+        ):
+            with self.subTest(value=value):
+                result = self._boot(
+                    key, entry=f'DJANGO_SECRET_KEY = "{value}"', env=env
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_env_file_removes_only_a_matching_pair_of_quotes(self) -> None:
+        """Quotes delimit a value in `.env` only when they enclose it."""
+        body = 'x' * 48
+        for written, expected in (
+            (body, body), (f'"{body}"', body), (f"'{body}'", body),
+            (f'"{body}', f'"{body}'), (f'{body}"', f'{body}"'),
+            (f"{body}'", f"{body}'"), (f"\"{body}'", f"\"{body}'"),
+        ):
+            with self.subTest(written=written):
+                result = self._boot(
+                    expected, env={}, env_file=f'DJANGO_SECRET_KEY={written}\n'
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_the_environment_wins_over_the_env_file(self) -> None:
+        """A key already in the environment is not replaced by `.env`."""
+        result = self._boot(
+            'e' * 48, env_file=f'DJANGO_SECRET_KEY={"f" * 48}\n'
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class SecretKeyGeneratorTest(SimpleTestCase):
+    """The generator prints only keys the configuration layer cannot alter."""
+
+    def test_keys_start_with_a_letter_and_hold_no_special_characters(self) -> None:
+        """`#` starts a TOML comment and `$` starts an interpolation."""
+        for _ in range(2000):
+            self.assertRegex(django_secret_key(), r'\A[A-Za-z][A-Za-z0-9_-]{49}\Z')
