@@ -325,7 +325,7 @@ This section explains the required environment variables for the Django-Pro-Temp
 
 #### Django Settings
 
--   `DJANGO_SECRET_KEY`: The cryptographic signing key. **Must be kept secret and unique for production.** It needs at least 32 characters and must load exactly as written, or the app refuses to start; generate it with the command above.
+-   `DJANGO_SECRET_KEY`: The cryptographic signing key. **Must be kept secret and unique for production.** The app refuses to start if it has fewer than 32 characters or if loading the configuration alters it; generate it with the command above.
     
 -   `DEBUG`: Toggles debug mode. **Must be `"false"` in production.** Only `"true"`/`"false"` (case-insensitive) are accepted — any other value makes the app refuse to start rather than silently guessing.
     
