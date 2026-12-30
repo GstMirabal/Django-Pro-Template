@@ -16,7 +16,7 @@ Some values of `DJANGO_SECRET_KEY` did not reach Django complete, and the proces
 | :--- | :--- |
 | `backend/config/settings.py` | `_require_secret_key` stops the boot when the key is empty, is not text, or has fewer than 32 characters. The error never prints the value. |
 | `backend/utils/generate_secrets.py` | Keys start with a letter and hold only letters, digits, `-` and `_`. |
-| `.github/workflows/ci.yml`, `.github/workflows/django-ci.yml`, `README.md` | The key command uses `secrets.token_urlsafe(50)`. |
+| `.github/workflows/ci.yml`, `.github/workflows/django-ci.yml`, `README.md`, `.env.example` | The key command uses `secrets.token_urlsafe(50)`. |
 
 **Operator action**: a deployment that stops with this error after upgrading was running with an incomplete key. Generate a new key; do not restore the old one. Sessions and signed links issued before the change stop being valid.
 
