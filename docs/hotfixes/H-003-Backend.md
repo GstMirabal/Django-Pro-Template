@@ -6,7 +6,7 @@
 ---
 
 ## 1. Symptom
-Some values of `DJANGO_SECRET_KEY` did not reach Django complete, and the process started anyway. In a sample of 200,000 generated keys per generator, 0.50% of the keys from Django's `get_random_secret_key` and 0.21% of the keys from `backend/utils/generate_secrets.py` were affected. The other secrets that the project generates (`POSTGRES_PASSWORD`, the Redis password, `ENCRYPTION_PEPPER`) had no affected value in samples of the same size. `MASTER_KEY` was not sampled.
+Some values of `DJANGO_SECRET_KEY` did not reach Django complete, and the process started anyway. In a sample of 200,000 generated keys per generator, 0.50% of the keys from Django's `get_random_secret_key` and 0.21% of the keys from `backend/utils/generate_secrets.py` were affected. The other secrets that the project generates (`POSTGRES_PASSWORD`, the Redis password, `ENCRYPTION_PEPPER`) had no affected value in samples of the same size. `MASTER_KEY` was not sampled. These rates cover a key read from the environment. A key written directly into `config.toml` could also change, more often, because `$` starts an interpolation there.
 
 ## 2. Root Cause
 `backend/config/settings.py` section 2.1 rejected only an empty key. `envtoml` interprets an interpolated value before returning it, so the value can arrive as something other than the text in the environment. The generators produced characters that this layer interprets.
@@ -14,19 +14,20 @@ Some values of `DJANGO_SECRET_KEY` did not reach Django complete, and the proces
 ## 3. Fix Applied
 | File | Change |
 | :--- | :--- |
-| `backend/config/settings.py` | `_require_secret_key` stops the boot when the key is empty, is not text, or has fewer than 32 characters. The error never prints the value. |
+| `backend/config/settings.py` | `_require_secret_key` stops the boot when the key is empty, differs from what the operator wrote in the environment or in `config.toml`, or has fewer than 32 characters. The error never prints the value. |
 | `backend/utils/generate_secrets.py` | Keys start with a letter and hold only letters, digits, `-` and `_`. |
 | `.github/workflows/ci.yml`, `.github/workflows/django-ci.yml`, `README.md`, `.env.example` | The key command uses `secrets.token_urlsafe(50)`. |
 
-**Operator action**: a deployment that stops with this error after upgrading was running with an incomplete key. Generate a new key; do not restore the old one. Sessions and signed links issued before the change stop being valid.
+**Operator action**: a deployment that stops after upgrading had a key that loaded altered, or one shorter than 32 characters; the message says which. Generate a new key; do not restore the old one. A key that reaches the environment wrapped in quotes also stops the boot. Sessions and signed links issued before the change stop being valid.
 
 **Not covered**: a hand-written `POSTGRES_PASSWORD` or `EMAIL_HOST_PASSWORD` can still be altered on load. Authentication against that service then fails; no weaker credential is accepted.
 
 Branch/commit: `hotfix/H-003` → recorded in `CHANGELOG.md` under `[Unreleased]`.
 
 ## 4. Verification
+- QA Gate 1, round 1: `REJECTED` (S2). The first version checked type and length only; the comparison with the written value, the length-limit tests and the operator documentation answer it.
 - `SecretKeyLoadingTest` and `SecretKeyGeneratorTest` in `backend/apps/core/tests.py` failed on the previous code and pass with the fix.
-- Full suite: 25 passed. `ruff check .`: all checks passed.
+- Full suite: 27 passed. `ruff check .`: all checks passed.
 - `manage.py check --deploy --fail-level WARNING` with `DEBUG=false` and a key from the new CI command: exit `0`.
 
 ## 5. Rule Amendment Check
