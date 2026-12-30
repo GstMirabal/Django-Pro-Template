@@ -4,7 +4,8 @@
 #
 # Single-replica default: with multiple replicas starting in parallel,
 # concurrent `migrate` runs can race. If you scale this beyond one replica,
-# run migrations as a separate release step instead — see docs/DEPLOYMENT.md.
+# run migrations as a separate release step instead — see
+# docs/guides/CORE_DEPLOYMENT_GUIDE.md.
 set -e
 
 python manage.py migrate --noinput
