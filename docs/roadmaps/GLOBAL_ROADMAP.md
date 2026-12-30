@@ -29,14 +29,22 @@ Backlog derived from `docs/audits/AUDIT_001_BACKEND.md`. Items added later name 
 | R-001 | `docs/guides/CORE_DEPLOYMENT_GUIDE.md` documents the `/health/` probe and the cache backend |
 | R-005 | `apps.core` has a `migrations/` package, so `makemigrations --check` covers it. `LocalAppsHaveMigrationsTest` fails for any installed app under `backend/apps/` that lacks one |
 
+## ✅ Closed in Sprint #004
+
+| # | Item |
+| :--- | :--- |
+| R-006 | `requirements.txt` includes the `redis` package. `RedisClientInstalledTest` fails without it |
+| R-007 | `docker-compose.yml` and `docker-entrypoint.sh` name `docs/guides/CORE_DEPLOYMENT_GUIDE.md` |
+
 ## Open
 
 | # | Item | Severity |
 | :--- | :--- | :--- |
 | R-003 | C4 Level 3 stays advisory while `backend/apps/` holds a single container. It becomes required as soon as a second app is installed. | Informational |
-| R-004 | sqlparse 0.6.1 is the final release of that package: its maintainer announced that no further versions, security fixes included, are planned. Django requires sqlparse, so a replacement depends on Django. Check each Django release for a change to this dependency. | Medium |
-| R-006 | `REDIS_URL` selects `RedisCache`, but `requirements.txt` does not include the `redis` package, so every cache call fails with `No module named 'redis'`. Verified on 2026-12-26. Decide whether the template ships the package; until then the deployment guide tells the reader to add it. | Medium |
-| R-007 | Comments in `docker-compose.yml` and `docker-entrypoint.sh` name `docs/DEPLOYMENT.md`, which is now `docs/guides/CORE_DEPLOYMENT_GUIDE.md`. | Low |
+| R-004 | sqlparse 0.6.1 is the final release of that package: its maintainer announced that no further versions, security fixes included, are planned. Django requires sqlparse, so a replacement depends on Django. Check each Django release for a change to this dependency. Checked on 2026-12-30: Django 6.1.4 requires `sqlparse>=0.5.0`. | Medium |
+| R-008 | The image and this repository's CI run Python 3.14. Django 6.1.4 supports 3.15; the template has not been tested on it. | Low |
+| R-009 | Django 6.1 deprecates the `EMAIL_*` settings in favor of `MAILERS`. They work until the release that removes them and print a warning. The change affects the configuration of every derived project. | Medium |
+| R-010 | `LOGGING` in `settings.py` uses `pythonjsonlogger.jsonlogger`, which python-json-logger deprecates in favor of `pythonjsonlogger.json`. It works and prints a warning. | Low |
 
 ## Deferred by design
 
