@@ -550,6 +550,7 @@ class SecretKeyLoadingTest(SimpleTestCase):
             ('${DJANGO_SECRET_KEY}', None),
             ('${DJANGO_SECRET_KEY:-unused}', None),
             (f'${{DJANGO_SECRET_KEY:-{key}}}', {}),
+            (f'${{DJANGO_SECRET_KEY:-{key}}}', {'DJANGO_SECRET_KEY': ''}),
             ('$OTHER_KEY', {'OTHER_KEY': key}),
         ):
             with self.subTest(value=value):
@@ -571,6 +572,13 @@ class SecretKeyLoadingTest(SimpleTestCase):
                     expected, env={}, env_file=f'DJANGO_SECRET_KEY={written}\n'
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_the_environment_wins_over_the_env_file(self) -> None:
+        """A key already in the environment is not replaced by `.env`."""
+        result = self._boot(
+            'e' * 48, env_file=f'DJANGO_SECRET_KEY={"f" * 48}\n'
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class SecretKeyGeneratorTest(SimpleTestCase):
