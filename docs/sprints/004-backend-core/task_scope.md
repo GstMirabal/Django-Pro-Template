@@ -35,4 +35,10 @@
 | R3 | `docs/roadmaps/GLOBAL_ROADMAP.md` | modify: the warnings are hidden by default (Q1) | low | main session | ✅ `09640ef` |
 | R4 | `docs/0_SYSTEM_OVERVIEW.md` | modify: Sprint 004 in the history (Q3) | low | main session | ✅ `44a2ca0` |
 
+## Work: remediation of Tester findings
+
+| # | File | Operation | Risk | Assignee | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| R5 | `CHANGELOG.md` | modify: gunicorn 27 refuses requests that 26 accepted (T2) | low | main session | ✅ `f91cdcc` |
+
 **Human decision**: 2026-12-30; approval
