@@ -12,6 +12,8 @@
 
 Phases 4.1 to 4.3 were written after the approval and before U1. The approved plan declares that order.
 
+Amendment 1 of the plan and the remediation rows of `task_scope.md` were committed after the changes they describe. The human had decided on Python 3.13 before those changes.
+
 ## Checks
 
 Each dependency commit was exported with `git archive` and installed in its own virtual environment. Python 3.13 unless stated.
@@ -44,6 +46,7 @@ Each dependency commit was exported with `git archive` and installed in its own 
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | QA | 1 | RECORD | testifying | S2 | At `5ce22c0`. Q1 (S2): the changelog and `R-009`, `R-010` said that two deprecations print a warning, but Python hides it by default; fixed in `5cc2bdb` and `09640ef`. Q2 (S3): the pip check of the `image` job passed when an interpreter could not run; fixed in `b278379`. Q3 (S3): Sprint 004 missing from the overview history; fixed in `44a2ca0`. |
 | Tester | 1 | REJECTED | charter | S1 | At `2172585`. T1 (S1): on Python 3.14 the error responses that gunicorn writes itself end their headers with `\r\n\n`, because `textwrap.dedent` changed; gunicorn 26 and 27 do the same, and 3.13 is correct. The human chose to return to Python 3.13 on 2026-12-30; fixed in `6d5e81f`, `c70b24d` and `bb8b842`. T2 (S3): the changelog did not mention the stricter request parsing of gunicorn 27; fixed in `f91cdcc`. Suite: 30 passed on 3.13 and 3.14. No regression in lockout, password hashes, sessions, migrations, headers or `/health/`. |
+| QA | 2 | RECORD | testifying | S3 | Range `5ce22c0..e628cdd`. Q1 to Q3 and T2 resolved; image, CI and `.python-version` agree on 3.13. R2-1 (S3): this log did not state that the amendment was committed after the changes; added to Phase order. |
 
 ## Remediation notes
 
