@@ -39,7 +39,7 @@ services:
   # needed for local development (the documented flow runs Django outside
   # Docker via `venv` against just the `db` service — `docker-compose up -d db`
   # keeps working exactly as before). This service is for running/testing the
-  # production image locally. See docs/DEPLOYMENT.md.
+  # production image locally. See docs/guides/CORE_DEPLOYMENT_GUIDE.md.
   backend:
     build: .
     container_name: "${PROJECT_NAME}_backend"
