@@ -22,11 +22,16 @@ import sys
 def django_secret_key() -> str:
     """Return a 50-character key for `DJANGO_SECRET_KEY`.
 
+    The value passes through TOML and `$VAR` interpolation before Django sees
+    it, so the key starts with a letter and holds no character that either one
+    interprets.
+
     Returns:
-        str: A random string from Django's own alphabet for this setting.
+        str: A letter followed by 49 letters, digits, `-` or `_`.
     """
-    alphabet = string.ascii_letters + string.digits + '!@#$%^&*(-_=+)'
-    return ''.join(secrets.choice(alphabet) for _ in range(50))
+    alphabet = string.ascii_letters + string.digits + '-_'
+    first = secrets.choice(string.ascii_letters)
+    return first + ''.join(secrets.choice(alphabet) for _ in range(49))
 
 
 def postgres_password() -> str:

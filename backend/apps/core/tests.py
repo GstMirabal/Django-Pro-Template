@@ -21,6 +21,7 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 from config.settings import _parse_strict_bool
+from utils.generate_secrets import django_secret_key
 
 User = get_user_model()
 
@@ -418,3 +419,12 @@ class LocalAppsHaveMigrationsTest(SimpleTestCase):
 
         self.assertTrue(local_apps, 'no installed app found under backend/apps/')
         self.assertEqual(missing, [])
+
+
+class SecretKeyGeneratorTest(SimpleTestCase):
+    """The generator prints only keys the configuration layer cannot alter."""
+
+    def test_keys_start_with_a_letter_and_hold_no_special_characters(self) -> None:
+        """`#` starts a TOML comment and `$` starts an interpolation."""
+        for _ in range(2000):
+            self.assertRegex(django_secret_key(), r'\A[A-Za-z][A-Za-z0-9_-]{49}\Z')
