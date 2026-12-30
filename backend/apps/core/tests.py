@@ -7,6 +7,9 @@ configuration is correct and robust.
 """
 
 import logging
+import os
+import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -419,6 +422,61 @@ class LocalAppsHaveMigrationsTest(SimpleTestCase):
 
         self.assertTrue(local_apps, 'no installed app found under backend/apps/')
         self.assertEqual(missing, [])
+
+
+class SecretKeyLoadingTest(SimpleTestCase):
+    """`DJANGO_SECRET_KEY` reaches Django complete, or the process stops.
+
+    Each case imports the settings in a child process, because the key is read
+    once, at import time, from the environment through `config.toml`.
+    """
+
+    def _boot(self, secret_key: str) -> subprocess.CompletedProcess[str]:
+        """Import the settings in a child process with the given key.
+
+        Args:
+            secret_key (str): Value for `DJANGO_SECRET_KEY`.
+
+        Returns:
+            subprocess.CompletedProcess[str]: The finished child process.
+        """
+        code = (
+            'import os; from config import settings; '
+            'assert settings.SECRET_KEY == os.environ["DJANGO_SECRET_KEY"]'
+        )
+        return subprocess.run(
+            [sys.executable, '-c', code],
+            cwd=Path(__file__).resolve().parents[2],
+            env={**os.environ, 'DJANGO_SECRET_KEY': secret_key},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_rejects_a_key_that_does_not_load_as_text(self) -> None:
+        """A key the TOML layer converts to another type must stop the boot."""
+        tail = 'x' * 48
+        for prefix in ('7#', '0#', '1.5#', 'true#', '[]#'):
+            with self.subTest(prefix=prefix):
+                result = self._boot(prefix + tail)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('ImproperlyConfigured', result.stderr)
+                self.assertIn('did not load as text', result.stderr)
+                self.assertNotIn(tail, result.stderr)
+
+    def test_rejects_a_key_that_is_empty_or_too_short(self) -> None:
+        """An empty or short key must stop the boot without being printed."""
+        for secret_key in ('', 'k' * 31):
+            with self.subTest(length=len(secret_key)):
+                result = self._boot(secret_key)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('ImproperlyConfigured', result.stderr)
+                self.assertNotIn('k' * 31, result.stderr)
+
+    def test_loads_a_generated_key_unchanged(self) -> None:
+        """A key from the project's own generator loads exactly as printed."""
+        result = self._boot(django_secret_key())
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class SecretKeyGeneratorTest(SimpleTestCase):

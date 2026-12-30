@@ -125,23 +125,60 @@ def _parse_strict_bool(
     )
 
 
+# A hard floor, not a recommendation: `check --deploy` still warns below 50.
+_SECRET_KEY_MIN_LENGTH = 32
+
+
+def _require_secret_key(value: Any) -> str:  # noqa: ANN401
+    """Return the signing key, refusing one that is not complete text.
+
+    `envtoml` parses an interpolated value as TOML before falling back to a
+    string, so some keys arrive as another type and without most of their
+    characters. Converting such a value back to text would hide the loss, so
+    it is rejected. No message here includes the value.
+
+    Args:
+        value (Any): The raw value read from `config.toml`.
+
+    Returns:
+        str: The key, unchanged.
+
+    Raises:
+        ImproperlyConfigured: If `value` is empty, is not text, or is shorter
+            than `_SECRET_KEY_MIN_LENGTH`.
+    """
+    if value is None or value == '':
+        raise ImproperlyConfigured(
+            'CRITICAL: The DJANGO_SECRET_KEY is missing or empty in your '
+            'config.toml / .env file.'
+        )
+    if not isinstance(value, str):
+        raise ImproperlyConfigured(
+            'CRITICAL: The DJANGO_SECRET_KEY did not load as text, so part of '
+            'it was lost. Replace it with a new key from '
+            '`python backend/utils/generate_secrets.py`.'
+        )
+    if len(value) < _SECRET_KEY_MIN_LENGTH:
+        raise ImproperlyConfigured(
+            'CRITICAL: The DJANGO_SECRET_KEY is shorter than '
+            f'{_SECRET_KEY_MIN_LENGTH} characters. Replace it with a new key '
+            'from `python backend/utils/generate_secrets.py`.'
+        )
+    return value
+
+
 # ==============================================================================
 # SECTION 2: CORE SECURITY SETTINGS
 # ==============================================================================
 
 # --- 2.1 SECRET KEY (SECRET_KEY) ---
-# Ensures the application fails immediately if the SECRET_KEY is not configured.
+# Ensures the application fails immediately if the SECRET_KEY is not configured,
+# or did not survive loading intact.
 # Documentation: https://docs.djangoproject.com/en/5.2/ref/settings/#secret-key
 # ------------------------------------------------------------------------------
-try:
-    SECRET_KEY = config['django_settings']['DJANGO_SECRET_KEY']
-    if not SECRET_KEY:
-        raise ValueError('DJANGO_SECRET_KEY must not be empty.')
-except (KeyError, ValueError) as e:
-    raise ImproperlyConfigured(
-        'CRITICAL: The DJANGO_SECRET_KEY is missing or empty in your '
-        f'config.toml / .env file. Error: {e}'
-    ) from e
+SECRET_KEY = _require_secret_key(
+    config.get('django_settings', {}).get('DJANGO_SECRET_KEY')
+)
 
 
 # --- 2.2 DEBUG MODE (DEBUG) ---
