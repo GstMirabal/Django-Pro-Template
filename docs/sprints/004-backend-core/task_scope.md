@@ -48,4 +48,10 @@
 | R11 | `docs/roadmaps/GLOBAL_ROADMAP.md` | modify: `R-008` records T1 | low | main session | ✅ `ae21f70` |
 | R12 | `CHANGELOG.md` | modify: remove the Python 3.14 entry (T1) | low | main session | ✅ `9334a29` |
 
+## Work: finding for the framework
+
+| # | File | Operation | Risk | Assignee | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| N1 | `docs/audits/UPSTREAM_OUTBOX.json` | modify: draft `H-MCP-1`, requested by the human on 2026-12-30 | low | main session | ✅ `2552271` |
+
 **Human decision**: 2026-12-30; approval
