@@ -46,6 +46,7 @@ jobs:
         run: |
           docker run --rm --entrypoint sh template-image -c '
             for python in /opt/venv/bin/python /usr/local/bin/python; do
+              "$python" -c "" || exit 1
               if "$python" -c "import pip"; then
                 echo "pip is importable from $python"
                 exit 1
