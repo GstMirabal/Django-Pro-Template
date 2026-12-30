@@ -8,6 +8,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+### Fixed
+- **A `DJANGO_SECRET_KEY` that does not load complete stops the boot** (`f95c099`). Some generated values reached Django altered. If a deployment stops with this error after upgrading, generate a new key; existing sessions and signed links stop being valid. Record: `docs/hotfixes/H-003-Backend.md`. #H003
+- `backend/utils/generate_secrets.py` and the command in the README generate only keys that load unchanged (`c95e2d8`, `042a05b`). #H003
+
+### Changed
+- A `DJANGO_SECRET_KEY` shorter than 32 characters is rejected at startup (`f95c099`). #H003
+- Two upstream findings are signed as genericized in `docs/audits/UPSTREAM_OUTBOX.json` (`6584936`). #H003
+
 ## [0.2.1] - 2026-12-26
 
 ### Fixed
