@@ -19,7 +19,7 @@ Some values of `DJANGO_SECRET_KEY` did not reach Django complete, and the proces
 | `backend/utils/generate_secrets.py` | Keys start with a letter and hold only letters, digits, `-` and `_`. |
 | `.github/workflows/ci.yml`, `.github/workflows/django-ci.yml`, `README.md`, `.env.example` | The key command uses `secrets.token_urlsafe(50)`. |
 
-**Operator action**: a deployment that stops after upgrading had a key that loaded altered, or one shorter than 32 characters; the message says which. Generate a new key; do not restore the old one. A key that reaches the environment wrapped in quotes also stops the boot. Sessions and signed links issued before the change stop being valid.
+**Operator action**: a deployment that stops after upgrading had a key that loaded altered, or one shorter than 32 characters; the message says which. Generate a new key; do not restore the old one. A key that reaches the environment wrapped in quotes also stops the boot. A `.env` value with an unpaired outer quote now loads with that quote: the key or password changes without stopping the boot, so remove the quote if it is not part of the value. Sessions and signed links issued before the change stop being valid.
 
 **Not covered**: Docker Compose substitutes `$NAME` in `.env` before the process starts, and the process cannot detect it. Replace any existing key that contains `$`; the generators no longer print that character. Also, a hand-written `POSTGRES_PASSWORD` or `EMAIL_HOST_PASSWORD` can still be altered on load. Authentication against that service then fails; no weaker credential is accepted.
 
@@ -28,8 +28,9 @@ Branch/commit: `hotfix/H-003` → recorded in `CHANGELOG.md` under `[Unreleased]
 ## 4. Verification
 - QA Gate 1, round 1: `REJECTED` (S2). The first version checked type and length only; the comparison with the written value, the length-limit tests and the operator documentation answer it.
 - QA Gate 1, round 2: `REJECTED` (S2). The `.env` loader could alter a key before the comparison, the `${NAME:-default}` form was refused, and the reference forms had no tests. All three are corrected.
+- QA Gate 1, round 3: `RECORD` (`testifying`, S2). One reference form had no test; it has one now.
 - `SecretKeyLoadingTest` and `SecretKeyGeneratorTest` in `backend/apps/core/tests.py` failed on the previous code and pass with the fix.
-- Full suite: 28 passed. `ruff check .`: all checks passed.
+- Full suite: 29 passed. `ruff check .`: all checks passed.
 - `manage.py check --deploy --fail-level WARNING` with `DEBUG=false` and a key from the new CI command: exit `0`.
 
 ## 5. Rule Amendment Check
