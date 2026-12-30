@@ -2,7 +2,7 @@
 **Sprint ID**: 004
 **Branch**: `ai-sprint/004`
 **Opened in the anchor**: 2026-12-30
-**Status**: `OPEN`
+**Status**: `CLOSED`
 
 ---
 
@@ -90,9 +90,15 @@ V9 took two attempts. In the first one another program held port 6379, and the b
 ## 🏁 Sprint Progression
 
 - [x] **Phases 1 to 7**: see `PHASE_REGISTER.md`.
-- [ ] **Phase 8 (Sprint Closeout)**
+- [x] **Phase 8 (Sprint Closeout)**
     - `[x]` `host_term_scan`: exit 0, `ok`.
     - `[x]` `check_readme_counts.py`, `submodule_purity.py`, `submodule_purity.py --ignored`, `branch_sovereignty.py audit`, `upstream_outbox.py aged` and `session_probe.py --force-platform`: exit 0. `aged` lists `H-GRAPH-1` and `H-GRAPH-2`.
     - `[x]` `unit_cost.py`: exit 0; 508453 fresh tokens.
     - `[x]` `NOTICE.md`: not applicable. The sprint did not invalidate `CONTRIBUTING.md`, `SECURITY.md` or `CODE_OF_CONDUCT.md`.
-    - `[ ]` `check_graph_usage.py --current-sprint`: **exit 2**, `guard: registered`, which stops the close. Line: `6ee061d8-efd7-488f-83e3-3452b0d735d5.jsonl Bash 2026-12-30T07:37:15.010Z`. The graph-first hook blocked that search, so it never ran: the tool result is the hook error. This is the known defect `H-GRAPH-3`. The human has not yet decided on an exception.
+    - `[x]` `check_graph_usage.py --current-sprint`: **exit 2**, `guard: registered`, which stops the close. Line: `6ee061d8-efd7-488f-83e3-3452b0d735d5.jsonl Bash 2026-12-30T07:37:15.010Z`. The graph-first hook blocked that search, so it never ran: the tool result is the hook error. This is the known defect `H-GRAPH-3`. The human accepted an exception on 2026-12-30.
+    - `[x]` `model_ledger_regen`: not run; its target writes inside the submodule.
+    - `[x]` `rules_optimization`: not run; no governance rule changed.
+    - `[x]` `noise_purge`: `backend/templates/` and `backend/mediafiles/` are empty, untracked and named by the settings; kept.
+    - `[x]` Knowledge routing, confirmed by the human on 2026-12-30: the Python 3.14 and isolated Docker lessons are `host`, indexed in `memory_index.json`; `H-MCP-1`, `H-REPRO-1` and `H-GHMCP-1` are `nucleus`, drafted in `docs/audits/UPSTREAM_OUTBOX.json`; the 13 `raw_errors.json` entries are `discard`. The human signed `H-MCP-1` as genericized; the other two are not signed.
+    - `[x]` `memory_wipe`: `memory/telemetry/raw_errors.json` deleted after that confirmation.
+    - `[x]` Version: not sealed in the changelog at close; the human chooses it at deployment.
