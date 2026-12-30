@@ -12,6 +12,31 @@
 
 Phases 4.1 to 4.3 were written after the approval and before U1. The approved plan declares that order.
 
+## Checks
+
+Each dependency commit was exported with `git archive` and installed in its own virtual environment. Python 3.13 unless stated.
+
+| Commit | V1 `ruff check .` | V2 `pytest -q` | V3 `check` | V4 `check --deploy` | V5 `makemigrations --check` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `c4b7f00` (U2) | exit 0 | exit 0, 29 passed | exit 0 | exit 0 | exit 0 |
+| `3106a2b` (U3) | exit 0 | exit 0, 29 passed | exit 0 | exit 0 | exit 0 |
+| `4a484fc` (U4) | exit 0 | exit 0, 29 passed | exit 0 | exit 0 | exit 0 |
+| `64a6201` (U5) | exit 0 | exit 0, 29 passed | exit 0 | exit 0 | exit 0 |
+| `54546da` (U6) | exit 0 | exit 0, 29 passed | exit 0 | exit 0 | exit 0 |
+| `353395d` (U7) | exit 0 | exit 0, 30 passed | exit 0 | exit 0 | exit 0 |
+| `ad2c822` (U8) | exit 0 | exit 0, 30 passed | exit 0 | exit 0 | exit 0 |
+| `ad2c822` (U8), Python 3.14 | exit 0 | exit 0, 30 passed | exit 0 | exit 0 | exit 0 |
+
+| Check | Result on 2026-12-30 |
+| :--- | :--- |
+| Test of U7 at `54546da`, with that commit's dependencies | exit 1, `ModuleNotFoundError: No module named 'redis'` |
+| Test of U7 at `353395d`, with that commit's dependencies | exit 0, 1 passed |
+| `check_fix_reproduces.py --range 55a4277..HEAD` | exit 0, but it judged 0 commits: it does not count a `.txt` file as source, so it skips `353395d`. The two rows above replace it |
+| `check_remediation_chain.py --range 55a4277..HEAD` | exit 0, 0 chains |
+| V6 `git grep -n "docs/DEPLOYMENT.md" -- docker-compose.yml docker-entrypoint.sh` | exit 1, no output |
+| V7 `docs_freshness_check.py . 4` | exit 0 |
+| V8 and V9 | not measured yet: they need the pull request and Docker |
+
 ## Gate findings
 
 | Gate | Round | Verdict | Class | Severity | Notes |
