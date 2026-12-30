@@ -63,6 +63,22 @@
       "channel": "A",
       "recurs": null,
       "status": "drafted"
+    },
+    {
+      "id": "H-MCP-1",
+      "title": "requirements-core.txt omits the mcp package that the registered graphify server needs",
+      "defect": "claude/mcp.json registers the graphify MCP server and install.py merges it into every host, but requirements-core.txt pins graphifyy without its mcp extra. An environment built only from that file cannot start the server: the process exits 1 and the harness shows 'Connection closed', which does not name the cause. mcp is pinned only in requirements-skillopt.txt, the optional set that a host installs on demand. The boot reports nothing about it.",
+      "evidence": {
+        "command": "probe/bin/pip install -q --require-hashes -r .agents/requirements-core.txt; echo \"install=$?\"; printf '' | probe/bin/python -I -m graphify.serve graphify-out/graph.json; echo \"rc=$?\"",
+        "output": "install=0\nImportError: mcp not installed. Run: pip install \"graphifyy[mcp]\"\nrc=1"
+      },
+      "nucleus_artifact": "requirements-core.txt",
+      "proposed_change": "Pin graphifyy[mcp] and the hashed closure of the extra in requirements-core.txt; mcp 2.3.0, already pinned in requirements-skillopt.txt, starts the server with graphifyy 0.9.121. Add a test that builds an environment from requirements-core.txt alone and requires an answer to the MCP initialize request, and make the boot report a registered stdio server that cannot start.",
+      "pin": "v4.44.0",
+      "genericized": false,
+      "channel": "A",
+      "recurs": null,
+      "status": "drafted"
     }
   ]
 }
