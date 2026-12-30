@@ -42,3 +42,12 @@ Each dependency commit was exported with `git archive` and installed in its own 
 | Gate | Round | Verdict | Class | Severity | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | QA | 1 | RECORD | testifying | S2 | At `5ce22c0`. Q1 (S2): the changelog and `R-009`, `R-010` said that two deprecations print a warning, but Python hides it by default; fixed in `5cc2bdb` and `09640ef`. Q2 (S3): the pip check of the `image` job passed when an interpreter could not run; fixed in `b278379`. Q3 (S3): Sprint 004 missing from the overview history; fixed in `44a2ca0`. |
+| Tester | 1 | REJECTED | charter | S1 | At `2172585`. T1 (S1): on Python 3.14 the error responses that gunicorn writes itself end their headers with `\r\n\n`, because `textwrap.dedent` changed; gunicorn 26 and 27 do the same, and 3.13 is correct. Open: it waits for a human decision on the Python version. T2 (S3): the changelog did not mention the stricter request parsing of gunicorn 27; fixed in `f91cdcc`. Suite: 30 passed on 3.13 and 3.14. No regression in lockout, password hashes, sessions, migrations, headers or `/health/`. |
+
+## Remediation notes
+
+| Gate | Round | Command | Exit |
+| :--- | :--- | :--- | :--- |
+| Tester | 1 | `gunicorn.util.write_error` over a `socketpair`, Python 3.13.13, gunicorn 26.0.0 | 0 |
+| Tester | 1 | The same, Python 3.13.13, gunicorn 27.0.1 | 0 |
+| Tester | 1 | The same, Python 3.14.5, gunicorn 27.0.1 | 1 |
