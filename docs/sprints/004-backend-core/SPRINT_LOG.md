@@ -41,3 +41,4 @@ Each dependency commit was exported with `git archive` and installed in its own 
 
 | Gate | Round | Verdict | Class | Severity | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| QA | 1 | RECORD | testifying | S2 | At `5ce22c0`. Q1 (S2): the changelog and `R-009`, `R-010` said that two deprecations print a warning, but Python hides it by default; fixed in `5cc2bdb` and `09640ef`. Q2 (S3): the pip check of the `image` job passed when an interpreter could not run; fixed in `b278379`. Q3 (S3): Sprint 004 missing from the overview history; fixed in `44a2ca0`. |
