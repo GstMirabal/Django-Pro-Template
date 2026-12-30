@@ -22,7 +22,37 @@ jobs:
     uses: ./.github/workflows/django-ci.yml
     with:
       project-name: django-pro-template-ci
-      sprint-id: "3"
+      sprint-id: "4"
+      python-version: "3.14"
+
+  image:
+    name: Production image builds
+    runs-on: ubuntu-latest
+    # No other job builds the Dockerfile. A version conflict in its install
+    # step, or a pip left behind by a Python upgrade, would first appear in a
+    # deployment.
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build --tag template-image .
+
+      - name: Import the runtime dependencies
+        run: >-
+          docker run --rm --entrypoint python template-image
+          -c "import argon2, axes, django, gunicorn, psycopg2, redis, whitenoise"
+
+      - name: Confirm that the image holds no pip
+        run: |
+          docker run --rm --entrypoint sh template-image -c '
+            for python in /opt/venv/bin/python /usr/local/bin/python; do
+              if "$python" -c "import pip"; then
+                echo "pip is importable from $python"
+                exit 1
+              fi
+            done
+            if command -v pip; then exit 1; fi
+          '
 
   integration:
     name: Django-Users-App installs into this template
@@ -48,7 +78,7 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.14"
           cache: pip
 
       - name: Install both dependency sets
