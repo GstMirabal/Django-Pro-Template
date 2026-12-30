@@ -27,6 +27,8 @@ from typing import Any, override
 from urllib.parse import quote
 import envtoml
 import logging
+import re
+import tomllib
 from datetime import datetime, UTC
 from django.core.exceptions import ImproperlyConfigured
 import dj_database_url
@@ -129,34 +131,53 @@ def _parse_strict_bool(
 _SECRET_KEY_MIN_LENGTH = 32
 
 
-def _require_secret_key(value: Any) -> str:  # noqa: ANN401
-    """Return the signing key, refusing one that is not complete text.
+def _written_secret_key() -> Any:  # noqa: ANN401
+    """Return the signing key as the operator wrote it, before `envtoml`.
 
-    `envtoml` parses an interpolated value as TOML before falling back to a
-    string, so some keys arrive as another type and without most of their
-    characters. Converting such a value back to text would hide the loss, so
-    it is rejected. No message here includes the value.
+    Returns:
+        Any: The environment variable's value when `config.toml` holds only a
+            reference to one (`$NAME` or `${NAME}`), else the raw entry itself.
+    """
+    with config_path.open('rb') as config_file:
+        raw = tomllib.load(config_file).get('django_settings', {})
+    written = raw.get('DJANGO_SECRET_KEY')
+    reference = re.fullmatch(
+        r'\$(?:([A-Z_][A-Z0-9_]*)|\{([A-Z_][A-Z0-9_]*)\})', str(written)
+    )
+    if reference is None:
+        return written
+    return os.environ.get(reference[1] or reference[2])
+
+
+def _require_secret_key(value: Any, written: Any) -> str:  # noqa: ANN401
+    """Return the signing key, refusing one that did not load as written.
+
+    `envtoml` substitutes `$NAME` and parses the result as TOML before falling
+    back to a string, so a key can arrive as another type or without some of
+    its characters. No message here includes the value.
 
     Args:
-        value (Any): The raw value read from `config.toml`.
+        value (Any): The value `envtoml` loaded.
+        written (Any): The value the operator wrote.
 
     Returns:
         str: The key, unchanged.
 
     Raises:
-        ImproperlyConfigured: If `value` is empty, is not text, or is shorter
-            than `_SECRET_KEY_MIN_LENGTH`.
+        ImproperlyConfigured: If `value` is empty, is not text, differs from
+            `written`, or is shorter than `_SECRET_KEY_MIN_LENGTH`.
     """
     if value is None or value == '':
         raise ImproperlyConfigured(
             'CRITICAL: The DJANGO_SECRET_KEY is missing or empty in your '
             'config.toml / .env file.'
         )
-    if not isinstance(value, str):
+    if not isinstance(value, str) or value != written:
         raise ImproperlyConfigured(
-            'CRITICAL: The DJANGO_SECRET_KEY did not load as text, so part of '
-            'it was lost. Replace it with a new key from '
-            '`python backend/utils/generate_secrets.py`.'
+            'CRITICAL: The DJANGO_SECRET_KEY did not load exactly as written. '
+            'Replace it with a new key from '
+            '`python backend/utils/generate_secrets.py`, without quotes in '
+            'the environment.'
         )
     if len(value) < _SECRET_KEY_MIN_LENGTH:
         raise ImproperlyConfigured(
@@ -173,11 +194,12 @@ def _require_secret_key(value: Any) -> str:  # noqa: ANN401
 
 # --- 2.1 SECRET KEY (SECRET_KEY) ---
 # Ensures the application fails immediately if the SECRET_KEY is not configured,
-# or did not survive loading intact.
+# or did not load exactly as written.
 # Documentation: https://docs.djangoproject.com/en/5.2/ref/settings/#secret-key
 # ------------------------------------------------------------------------------
 SECRET_KEY = _require_secret_key(
-    config.get('django_settings', {}).get('DJANGO_SECRET_KEY')
+    config.get('django_settings', {}).get('DJANGO_SECRET_KEY'),
+    _written_secret_key(),
 )
 
 

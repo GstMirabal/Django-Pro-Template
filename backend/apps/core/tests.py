@@ -6,10 +6,13 @@ This file contains tests to verify that the project's foundational
 configuration is correct and robust.
 """
 
+import json
 import logging
 import os
+import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -425,58 +428,109 @@ class LocalAppsHaveMigrationsTest(SimpleTestCase):
 
 
 class SecretKeyLoadingTest(SimpleTestCase):
-    """`DJANGO_SECRET_KEY` reaches Django complete, or the process stops.
+    """`DJANGO_SECRET_KEY` loads exactly as written, or the process stops.
 
     Each case imports the settings in a child process, because the key is read
-    once, at import time, from the environment through `config.toml`.
+    once, at import time.
     """
 
-    def _boot(self, secret_key: str) -> subprocess.CompletedProcess[str]:
+    def _boot(
+        self, secret_key: str, *, literal: bool = False
+    ) -> subprocess.CompletedProcess[str]:
         """Import the settings in a child process with the given key.
 
         Args:
-            secret_key (str): Value for `DJANGO_SECRET_KEY`.
+            secret_key (str): The key, always set in the environment.
+            literal (bool): Also write the key itself into `config.toml`, in
+                place of the reference to the environment variable.
 
         Returns:
-            subprocess.CompletedProcess[str]: The finished child process.
+            subprocess.CompletedProcess[str]: The finished child process, which
+                fails unless `SECRET_KEY` equals `secret_key`.
         """
         code = (
             'import os; from config import settings; '
             'assert settings.SECRET_KEY == os.environ["DJANGO_SECRET_KEY"]'
         )
-        return subprocess.run(
-            [sys.executable, '-c', code],
-            cwd=Path(__file__).resolve().parents[2],
-            env={**os.environ, 'DJANGO_SECRET_KEY': secret_key},
-            capture_output=True,
-            text=True,
-            check=False,
+        written = secret_key if literal else '$DJANGO_SECRET_KEY'
+        config = re.sub(
+            r'(?m)^DJANGO_SECRET_KEY = .*$',
+            lambda _: f'DJANGO_SECRET_KEY = {json.dumps(written)}',
+            (settings.BASE_DIR / 'config.toml').read_text(encoding='utf-8'),
         )
+        with tempfile.TemporaryDirectory() as base_dir:
+            (Path(base_dir) / 'config.toml').write_text(config, encoding='utf-8')
+            return subprocess.run(
+                [sys.executable, '-c', code],
+                cwd=Path(__file__).resolve().parents[2],
+                env={
+                    **os.environ,
+                    'BASE_DIR': base_dir,
+                    'DJANGO_SECRET_KEY': secret_key,
+                },
+                capture_output=True,
+                text=True,
+                check=False,
+            )
 
-    def test_rejects_a_key_that_does_not_load_as_text(self) -> None:
-        """A key the TOML layer converts to another type must stop the boot."""
+    def _assert_refused(
+        self, result: subprocess.CompletedProcess[str], reason: str, hidden: str
+    ) -> None:
+        """Assert the boot stopped for `reason` without printing the key.
+
+        Args:
+            result (subprocess.CompletedProcess[str]): The finished process.
+            reason (str): Text the error must contain.
+            hidden (str): Part of the key that must not be printed.
+        """
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('ImproperlyConfigured', result.stderr)
+        self.assertIn(reason, result.stderr)
+        self.assertNotIn(hidden, result.stderr)
+
+    def test_rejects_an_environment_key_that_loads_altered(self) -> None:
+        """A key that changes type or loses characters must stop the boot."""
         tail = 'x' * 48
-        for prefix in ('7#', '0#', '1.5#', 'true#', '[]#'):
-            with self.subTest(prefix=prefix):
-                result = self._boot(prefix + tail)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn('ImproperlyConfigured', result.stderr)
-                self.assertIn('did not load as text', result.stderr)
-                self.assertNotIn(tail, result.stderr)
+        for secret_key in (
+            f'7#{tail}', f'0#{tail}', f'1.5#{tail}', f'true#{tail}',
+            f'[]#{tail}', f'"{tail}"', f"'{tail}'#y",
+        ):
+            with self.subTest(secret_key=secret_key):
+                self._assert_refused(
+                    self._boot(secret_key), 'did not load exactly as written', tail
+                )
 
-    def test_rejects_a_key_that_is_empty_or_too_short(self) -> None:
-        """An empty or short key must stop the boot without being printed."""
-        for secret_key in ('', 'k' * 31):
-            with self.subTest(length=len(secret_key)):
-                result = self._boot(secret_key)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn('ImproperlyConfigured', result.stderr)
-                self.assertNotIn('k' * 31, result.stderr)
+    def test_rejects_a_literal_key_that_loads_altered(self) -> None:
+        """A literal whose `$NAME` or `$$` is substituted must stop the boot."""
+        tail = 'x' * 48
+        for secret_key in (f'{tail}$ABC', f'{tail}$$y'):
+            with self.subTest(secret_key=secret_key):
+                self._assert_refused(
+                    self._boot(secret_key, literal=True),
+                    'did not load exactly as written',
+                    tail,
+                )
+
+    def test_rejects_an_empty_key(self) -> None:
+        """An empty key must stop the boot and say that it is empty."""
+        result = self._boot('')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('missing or empty', result.stderr)
+
+    def test_minimum_length_is_32_characters(self) -> None:
+        """31 characters stop the boot and 32 do not."""
+        self._assert_refused(
+            self._boot('k' * 31), 'shorter than 32 characters', 'k' * 31
+        )
+        result = self._boot('k' * 32)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_loads_a_generated_key_unchanged(self) -> None:
-        """A key from the project's own generator loads exactly as printed."""
-        result = self._boot(django_secret_key())
-        self.assertEqual(result.returncode, 0, result.stderr)
+        """A key from the project's own generator loads from either place."""
+        for literal in (False, True):
+            with self.subTest(literal=literal):
+                result = self._boot(django_secret_key(), literal=literal)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class SecretKeyGeneratorTest(SimpleTestCase):
